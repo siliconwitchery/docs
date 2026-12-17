@@ -58,6 +58,13 @@ Every function and constant on this page, in page order. Each links to its full 
 | [`device.pdm.assign_read_event()`](#assign-an-event-handler-for-microphone-audio) | Assign an event handler for microphone audio |
 | [`device.pdm.unassign_read_event()`](#disable-the-microphone-read-event-handler) | Disable the microphone read event handler |
 | [`device.ws2812.write()`](#set-the-colors-of-addressable-leds) | Set the colors of addressable LEDs |
+| [`dsp.spectrum()`](#measure-the-frequency-spectrum-of-samples) | Measure the frequency spectrum of samples |
+| [`dsp.rms()`](#measure-the-rms-level-of-samples) | Measure the RMS level of samples |
+| [`dsp.low_pass()`](#build-a-low-pass-or-high-pass-filter) | Build a low pass or high pass filter |
+| [`dsp.high_pass()`](#build-a-low-pass-or-high-pass-filter) | Build a low pass or high pass filter |
+| [`dsp.band_pass()`](#build-a-band-pass-filter) | Build a band pass filter |
+| [`dsp.notch()`](#build-a-notch-filter) | Build a notch filter |
+| [`dsp.median()`](#build-a-median-filter) | Build a median filter |
 | [`network.get()`](#send-a-get-or-delete-request-to-a-web-service) | Send a GET or DELETE request to a web service |
 | [`network.delete()`](#send-a-get-or-delete-request-to-a-web-service) | Send a GET or DELETE request to a web service |
 | [`network.post()`](#send-a-post-put-or-patch-request-to-a-web-service) | Send a POST, PUT or PATCH request to a web service |
@@ -78,6 +85,7 @@ Every function and constant on this page, in page order. Each links to its full 
 | [`device.power.battery.get_charging_status()`](#get-the-battery-charging-status) | Get the battery charging status |
 | [`device.power.set_vout()`](#set-the-io-voltage-for-all-ports) | Set the IO voltage for all ports |
 | [`require()`](#run-another-code-file) | Run another code file |
+| [`dofile()`](#run-a-code-file-without-keeping-it) | Run a code file without keeping it |
 | [`time.get_unix_time()`](#get-the-current-unix-timestamp) | Get the current Unix timestamp |
 | [`time.get_time_date()`](#get-the-current-time-and-date) | Get the current time and date |
 | [`device.HARDWARE_VERSION`](#hardware-version-constant) | Hardware version constant |
@@ -135,16 +143,58 @@ The device runs **Lua 5.5**. Most of the standard Lua libraries that you would f
 
 The remaining standard libraries are not included:
 
-- ❎ File IO functions - Lua has no file access beyond `require`
+- ❎ File IO functions - Lua has no file access beyond `require` and `dofile`
 - ❎ Operating system functions - Replaced by the [timekeeping](#timekeeping) and [device information](#device-information) libraries
 - ❎ Debug library
 - ❎ Package library - `require` loads [code files](#code-files) without it
 
 Three basic functions differ from desktop Lua:
 
-- `require` loads another code file. See [code files](#code-files)
+- `require` and `dofile` run another code file. See [code files](#code-files)
 - `load` accepts only text, not precompiled bytecode
-- `dofile` and `loadfile` are not available. Use `require` instead
+- `loadfile` is not available. Use `require` or `dofile` instead
+
+---
+
+## Memory and speed
+
+Lua has about 158 KB of RAM on the S2. The libraries take about 20 KB of it before your code runs. When the rest runs out, the code raises `not enough memory`.
+
+### Save memory
+
+- **Compiled code takes RAM.** A program's code stays in memory while it runs. In one program, an 11 KB `main.lua` took about 17 KB once loaded. A file loaded with `require` stays for the whole run. To run a program larger than memory, split it into files, run each part with [`dofile`](#run-a-code-file-without-keeping-it) when it is needed, drop its result, and call `collectgarbage()` to free it at once.
+- **Every string operation makes a new string.** `..`, `string.sub`, `string.rep`, `string.format` and `table.concat` each copy, so a large string and its copies can exhaust memory. Build and send large data in parts, such as a display image sent a band of rows at a time, up to 8191 bytes per [`device.spi.write()`](#write-bytes-to-an-spi-device). To fill an area with one colour, use its `times` option instead of `string.rep`.
+- **Keep the collector in its default mode.** `collectgarbage("generational")` is available, but in that mode Lua 5.5 undercounts strings over 512 bytes that library functions build, such as `table.concat` results, microphone blocks and `dsp` filter output. They pile up until the code raises `not enough memory`.
+- **Some calls allocate each time.** `dsp.spectrum()` of 512 samples allocates about 4 KB. Call it once for each new block of samples, not once for each display frame.
+
+### Write fast code
+
+Approximate times measured on the S2:
+
+| Operation | Time |
+|---|---|
+| Integer addition | 4 µs |
+| Float addition | 12 µs |
+| Read a table field | 7 µs |
+| Call a Lua function | 15 µs |
+| Create a table | 70 µs |
+| `math.sin()` | 75 µs |
+| `string.unpack()` of one value | 56 µs |
+| `device.digital.set_output()` | 35 µs |
+| `device.spi.write()` of 1 byte | 0.2 ms |
+| Each further SPI byte at 8000 kHz | 1 µs |
+| `dsp.rms()` of 512 samples | 0.35 ms |
+| `dsp.spectrum()` of 512 samples | 2.5 ms |
+
+- **Keep hot values in locals.** A table field read costs nearly two additions. Copy fields and functions that a loop uses into locals before the loop, such as `local write = device.spi.write`.
+- **Prefer integers in hot loops.** Lua's floats are 64-bit, and the S2 computes them in software.
+- **Make fewer calls that each do more.** A library call costs many additions. Read many samples with one `string.unpack()`, using a repeated format such as `"<" .. string.rep("i2", 32)`. Send one large SPI write instead of many small ones.
+- **Reuse options tables.** Building a new options table for every `device.spi.write()` adds about 0.1 ms per call. Create it once and pass the same table each time.
+- **Redraw only what changes.** At 8000 kHz, the fastest SPI clock, a full 320 × 170 display at 2 bytes per pixel takes at least 109 ms, so a full redraw manages about 9 frames per second.
+- **Compute once and reuse.** Build images and lookup tables at the start, and recompute a result only when its input changes.
+- **Use `dsp` instead of Lua loops.** A spectrum with 16 bands takes 2.1 ms with the `bands` option, against 6.1 ms to group the bins in Lua.
+
+To time code, run it thousands of times between two calls to `time.get_unix_time()`, which counts milliseconds. Call `collectgarbage()` first, so the timing does not include collecting earlier garbage.
 
 ---
 
@@ -596,7 +646,7 @@ device.i2c.scan({ port="PORTA", frequency=100 })
 
 {: .note }
 
-> The pin options `sclk_pin`, `mosi_pin`, `miso_pin` and `cs_pin` must all be specified together. Providing only some of them raises an error. A single transfer may read or write at most **8191 bytes**.
+> The pin options `sclk_pin`, `mosi_pin`, `miso_pin` and `cs_pin` must all be specified together. Providing only some of them raises an error. A single transfer may read or write at most **8191 bytes**. `device.spi.write()` can send more by repeating its data with `times`.
 
 #### Write then read bytes from an SPI device
 {: .no_toc}
@@ -634,7 +684,7 @@ device.spi.write_read(write_data, read_length, { mode=0, frequency=4000 })
 {: .no_toc}
 
 ```lua
-device.spi.write(data, { mode=0, frequency=4000 })
+device.spi.write(data, { mode=0, frequency=4000, times=1 })
 ```
 
 {: .note-title }
@@ -645,9 +695,19 @@ device.spi.write(data, { mode=0, frequency=4000 })
 
 {: .note-title }
 
+> Optional parameters
+>
+> - `times` - **integer** - The number of times to write `data`, back to back with CS active throughout. Use it to fill a display area with one pixel value without building a long string. Defaults to `1`
+
+{: .note-title }
+
 > Returns
 >
 > - **nil**
+
+{: .note }
+
+> `times` below `1` raises the error `times must be at least 1`. `#data * times` can be at most `frequency * 125` bytes, which the SPI clock sends in one second, such as 500000 bytes at the default 4000 kHz. A longer write raises an error such as `#data * times cannot be more than 500000 bytes at 4000 kHz`.
 
 {: .note-title }
 
@@ -656,6 +716,9 @@ device.spi.write(data, { mode=0, frequency=4000 })
 > ```lua
 > -- Wake up the flash with the 0xAB command
 > device.spi.write("\xAB")
+>
+> -- Fill a 320x170 display with red, 2 bytes per pixel
+> device.spi.write("\xF8\x00", { times=320*170, frequency=8000 })
 > ```
 
 ---
@@ -1018,6 +1081,310 @@ device.ws2812.write(pin, colors, { order="GRB", frequency=800000 })
 > end
 >
 > device.ws2812.write("B0", colors, { order="GRBW" })
+> ```
+
+---
+
+## Signal processing library
+
+The `dsp` functions take samples in either of two forms: a table of numbers, or a string of signed 16-bit integers such as a [microphone](#record-audio-from-a-pdm-microphone) block. They work in single precision, so a result carries about 7 significant digits. Samples of any other type raise `samples must be a table or a string`. A table that holds anything other than numbers raises `samples must hold only numbers`, and a string with an odd number of bytes raises `samples must have an even number of bytes`. A `format` other than `"<i2"` or `">i2"` raises `format must be "<i2" or ">i2"`.
+
+### Spectrum and level (DSP)
+
+#### Measure the frequency spectrum of samples
+{: .no_toc}
+
+```lua
+dsp.spectrum(samples, { window="hann", format="<i2", bands=nil })
+```
+
+{: .note-title }
+
+> Parameters
+>
+> - `samples` - **table** or **string** - `32`, `64`, `128`, `256` or `512` samples, as a table of numbers or a string of signed 16-bit integers
+
+{: .note-title }
+
+> Optional parameters
+>
+> - `window` - **string** - `"hann"` tapers the samples to zero at both ends, so a sine between two bins spreads into fewer of them. `"none"` uses the samples as they are. Defaults to `"hann"`
+> - `format` - **string** - The byte order of a string's samples. `"<i2"` is little-endian, as the microphone records, and `">i2"` is big-endian. Defaults to `"<i2"`
+> - `bands` - **table** - Bin numbers that split the bins into bands, in increasing order from `1` up to one more than the number of bins. Each band runs from its bin number up to the bin before the next. E.g. `{ 1, 5, 17, 257 }` makes three bands from 512 samples: bins 1 to 4, 5 to 16 and 17 to 256
+
+{: .note-title }
+
+> Returns
+>
+> - **table** - The amplitude in each bin, half as many bins as samples. Bin `n` is centred on `(n - 1) * sample_rate / count` Hz, where `count` is the number of samples, so 512 samples at 16000 samples per second make bins 31.25 Hz apart. A sine centred on a bin reads its amplitude there, and the first bin holds the steady level, at 0 Hz
+> - **table** - With `bands`, one value for each band instead: the amplitude of the loudest bin in the band
+
+{: .note }
+
+> A 512-sample spectrum takes about 2.5 ms. Any number of samples other than those listed raises `samples must hold 32, 64, 128, 256 or 512 values`, and any other `window` raises `window must be "hann" or "none"`. Band numbers that aren't increasing whole numbers within the bins raise `bands must hold 2 or more increasing bin numbers from 1 to 257`. The last number in the message is one more than the number of bins.
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> -- Log the bass, middle and treble of each microphone block, as bands of
+> -- 0 to 250 Hz, 250 Hz to 2 kHz and 2 kHz to 8 kHz. Bins are 31.25 Hz apart
+> device.pdm.assign_read_event(512, function(block)
+>     local levels = dsp.spectrum(block, { bands={ 1, 9, 65, 257 } })
+>
+>     print(string.format("Bass %.0f, middle %.0f, treble %.0f", levels[1], levels[2], levels[3]))
+> end)
+>
+> while true do
+>     device.sleep(1)
+> end
+> ```
+
+---
+
+#### Measure the RMS level of samples
+{: .no_toc}
+
+```lua
+dsp.rms(samples, { format="<i2" })
+```
+
+{: .note-title }
+
+> Parameters
+>
+> - `samples` - **table** or **string** - At least one sample, as a table of numbers or a string of signed 16-bit integers
+
+{: .note-title }
+
+> Optional parameters
+>
+> - `format` - **string** - The byte order of a string's samples, as in [`dsp.spectrum()`](#measure-the-frequency-spectrum-of-samples). Defaults to `"<i2"`
+
+{: .note-title }
+
+> Returns
+>
+> - **number** - The root mean square of the samples. A sine's RMS is its amplitude divided by 1.414
+
+{: .note }
+
+> The RMS includes any steady level in the samples. To measure only what changes, pass the samples through a [high pass filter](#build-a-low-pass-or-high-pass-filter) first. Empty samples raise `samples must hold at least one value`.
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> -- Log the sound level of each tenth of a second, in dB below the loudest a
+> -- 16-bit sample can be
+> device.pdm.assign_read_event(1600, function(block)
+>     local level = dsp.rms(block)
+>
+>     print(string.format("%.1f dB", 20 * math.log(math.max(level, 1) / 32767, 10)))
+> end)
+>
+> while true do
+>     device.sleep(1)
+> end
+> ```
+
+---
+
+### Filters (DSP)
+
+#### Build a low pass or high pass filter
+{: .no_toc}
+
+```lua
+dsp.low_pass(cutoff, sample_rate, { format="<i2" })
+dsp.high_pass(cutoff, sample_rate, { format="<i2" })
+```
+
+{: .note-title }
+
+> Parameters
+>
+> - `cutoff` - **number** - The frequency in Hz where the filter starts to cut, by 3 dB. Must be above `0` and below half of `sample_rate`
+> - `sample_rate` - **number** - The samples per second of the samples the filter will take. Must be above `0`
+
+{: .note-title }
+
+> Optional parameters
+>
+> - `format` - **string** - The byte order of string samples, as in [`dsp.spectrum()`](#measure-the-frequency-spectrum-of-samples). Defaults to `"<i2"`
+
+{: .note-title }
+
+> Returns
+>
+> - **function** - The filter. Call it with a number, a table of numbers or a string of samples, and it returns the filtered samples in the same form. A string's results are rounded and limited to the range of a signed 16-bit integer. The filter keeps its state between calls, so samples split across calls filter the same as one call
+
+{: .note }
+
+> Both are second-order Butterworth filters. A low pass filter passes frequencies below `cutoff`, and cuts each tenfold rise in frequency above it by about 40 dB. A high pass filter does the reverse, and also removes a steady level. A `cutoff` out of range raises `cutoff must be above 0 and below half of sample_rate`, and a `sample_rate` of 0 or less raises `sample_rate must be above 0`.
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> -- Smooth an analog reading taken 10 times a second, passing changes slower
+> -- than 0.5 Hz
+> local smooth = dsp.low_pass(0.5, 10)
+>
+> while true do
+>     local reading = smooth(device.analog.get_input("D0"))
+>
+>     print(string.format("%.3f", reading))
+>     device.sleep(0.1)
+> end
+> ```
+
+---
+
+#### Build a band pass filter
+{: .no_toc}
+
+```lua
+dsp.band_pass(low, high, sample_rate, { format="<i2" })
+```
+
+{: .note-title }
+
+> Parameters
+>
+> - `low` - **number** - The lowest frequency in Hz to pass. Must be above `0` and below `high`
+> - `high` - **number** - The highest frequency in Hz to pass. Must be below half of `sample_rate`
+> - `sample_rate` - **number** - The samples per second of the samples the filter will take. Must be above `0`
+
+{: .note-title }
+
+> Optional parameters
+>
+> - `format` - **string** - The byte order of string samples, as in [`dsp.spectrum()`](#measure-the-frequency-spectrum-of-samples). Defaults to `"<i2"`
+
+{: .note-title }
+
+> Returns
+>
+> - **function** - The filter, used as a [low pass filter](#build-a-low-pass-or-high-pass-filter) is
+
+{: .note }
+
+> The filter is second order. It passes `low` and `high` 3 dB down and the frequencies between them almost unchanged. A `low` that isn't below `high` raises `low must be below high`, and either out of range raises `low must be above 0 and below half of sample_rate` or the same for `high`.
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> -- Keep only the speech band of each microphone block
+> local speech = dsp.band_pass(300, 3400, 16000)
+>
+> device.pdm.assign_read_event(1600, function(block)
+>     print(string.format("Speech level %.0f", dsp.rms(speech(block))))
+> end)
+>
+> while true do
+>     device.sleep(1)
+> end
+> ```
+
+---
+
+#### Build a notch filter
+{: .no_toc}
+
+```lua
+dsp.notch(frequency, sample_rate, { format="<i2" })
+```
+
+{: .note-title }
+
+> Parameters
+>
+> - `frequency` - **number** - The frequency in Hz to remove. Must be above `0` and below half of `sample_rate`
+> - `sample_rate` - **number** - The samples per second of the samples the filter will take. Must be above `0`
+
+{: .note-title }
+
+> Optional parameters
+>
+> - `format` - **string** - The byte order of string samples, as in [`dsp.spectrum()`](#measure-the-frequency-spectrum-of-samples). Defaults to `"<i2"`
+
+{: .note-title }
+
+> Returns
+>
+> - **function** - The filter, used as a [low pass filter](#build-a-low-pass-or-high-pass-filter) is
+
+{: .note }
+
+> The notch is a fifth of `frequency` wide at 3 dB down, so a notch at 50 Hz cuts 45 Hz to 55 Hz, and passes frequencies away from it almost unchanged. A `frequency` out of range raises `frequency must be above 0 and below half of sample_rate`.
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> -- Remove 50 Hz mains hum from a microphone block
+> local no_hum = dsp.notch(50, 16000)
+>
+> device.pdm.assign_read_event(1600, function(block)
+>     local clean = no_hum(block)
+>
+>     print(string.format("Level without hum %.0f", dsp.rms(clean)))
+> end)
+>
+> while true do
+>     device.sleep(1)
+> end
+> ```
+
+---
+
+#### Build a median filter
+{: .no_toc}
+
+```lua
+dsp.median(width, { format="<i2" })
+```
+
+{: .note-title }
+
+> Parameters
+>
+> - `width` - **integer** - The number of most recent samples each output is the median of. An odd number from `3` to `31`
+
+{: .note-title }
+
+> Optional parameters
+>
+> - `format` - **string** - The byte order of string samples, as in [`dsp.spectrum()`](#measure-the-frequency-spectrum-of-samples). Defaults to `"<i2"`
+
+{: .note-title }
+
+> Returns
+>
+> - **function** - The filter, used as a [low pass filter](#build-a-low-pass-or-high-pass-filter) is
+
+{: .note }
+
+> A median filter removes short spikes, such as a single bad reading, and keeps sharp steps. A spike shorter than half of `width` disappears. The filter starts as if every earlier sample equalled the first. Any other `width` raises `width must be an odd number from 3 to 31`.
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> -- Ignore a distance sensor's single bad readings
+> local steady = dsp.median(5)
+>
+> for _, reading in ipairs({ 120, 121, 900, 122, 121 }) do
+>     print(steady(reading))
+> end
 > ```
 
 ---
@@ -1667,7 +2034,7 @@ require(name)
 
 {: .note }
 
-> A file runs once. Later calls with the same name return the value from the first call without running the file again. Files can require other files up to 8 levels deep. A deeper `require` raises `require is nested too deeply`, and a missing file raises `module not found`.
+> A file runs once. Later calls with the same name return the value from the first call without running the file again. Files can run other files up to 8 levels deep. Deeper nesting raises `code files are nested too deeply`, and a missing file raises `module not found`.
 >
 > Unlike desktop Lua, a `.` in the name is not a folder separator, so `require("lib.sensors")` looks for `lib.sensors.lua`. To put `sensors.lua` in a `lib` folder on the device, upload the folder that holds `lib`. See [what an upload sends](/pages/superstack/cli#what-an-upload-sends).
 
@@ -1679,6 +2046,40 @@ require(name)
 > -- sensors.lua returns a table of functions
 > local sensors = require("sensors")
 > print(sensors.read_temperature())
+> ```
+
+---
+
+#### Run a code file without keeping it
+{: .no_toc}
+
+```lua
+dofile(path)
+```
+
+{: .note-title }
+
+> Parameters
+>
+> - `path` - **string** - The path of a code file in the bundle, including `.lua`. E.g. `"sensors.lua"`, or `"lib/sensors.lua"`
+
+{: .note-title }
+
+> Returns
+>
+> - **any** - The value the file returns
+
+{: .note }
+
+> The file runs on every call, and nothing keeps its result. Its code and result take memory only while something still refers to the result, so code too large to keep in memory at once can run each part when it needs it and drop the result afterwards. `dofile` counts towards the same 8 levels of nesting as `require`, raises the same errors, and raises `only .lua files can be run` for any other path.
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> -- calibrate.lua is needed only once, so its memory is freed after this line
+> dofile("calibrate.lua").run()
 > ```
 
 ---
