@@ -139,7 +139,7 @@ The CLI or Superstack refuses the upload with one of these messages:
 | `the files are too large to upload` | The files are far larger than the device's storage |
 | `the files need <n> KiB of storage, but the device has <n> KiB` | The files don't fit the device's storage |
 | `the files need <n> KiB of storage, but device <imei> has <n> KiB` | The files don't fit a device in the fleet. The message names the smallest |
-| `the fleet has no credit, run account topup <fleet_id> to add some` | The fleet has no [credit](/pages/superstack/credit) |
+| `the fleet has no credit, top it up first` | The fleet has no [credit](/pages/superstack/credit). Add some with `superstack account topup <fleet_id>` |
 
 A fleet upload is refused whole when any part of it fails.
 

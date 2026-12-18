@@ -183,13 +183,13 @@ The CLI asks you to press the button before it checks the IMEI and the fleet, so
 
 | The CLI prints | Meaning | What to do |
 |----------------|---------|------------|
-| `superstack: pairing timed out, run device pair and press the pairing button again` | The S2 didn't report a button press within 60 seconds | Check that the LED is on and not strobing, then run the command again and press the button sooner |
+| `superstack: pairing timed out, start pairing again and press the pairing button within 60 seconds` | The S2 didn't report a button press within 60 seconds | Check that the LED is on and not strobing, then run the command again and press the button sooner |
 | `superstack: no such device` | No S2 has that IMEI | Check the IMEI on the label |
 | `superstack: no such fleet` | The fleet id is wrong, or you are not its owner or a member | Check the id with `superstack fleet list` |
 | `superstack: the device is already paired` | The S2 belongs to a fleet. A second-hand S2 may still belong to its last owner's fleet | Ask the person who paired it to run `superstack device unpair <imei>` |
 | `superstack: the device is not ready to pair yet` | The S2 hasn't finished unpairing from its last fleet | Keep it powered, wait a minute, then run the command again |
 | `superstack: someone is already pairing that device` | Another `superstack device pair` is waiting for the same S2 | Wait 60 seconds for it to time out, then run the command again |
-| `superstack: the device can no longer be paired, run device pair again` | The S2 or the fleet changed while the command waited | Run the command again |
+| `superstack: the device can no longer be paired, start pairing again` | The S2 or the fleet changed while the command waited | Run the command again |
 
 ---
 
