@@ -147,7 +147,7 @@ A fleet upload is refused whole when any part of it fails.
 
 ## Device states
 
-`superstack device list` shows each device's IMEI, name, fleet, state, storage and when it was last seen. Last seen is the last time the device reached Superstack, such as `just now` or `5 min ago`. It does not show whether the device is online now.
+`superstack device list` shows each device's IMEI, name, fleet, state, storage, signal and when it was last seen. Last seen is the last time the device reached Superstack, such as `just now` or `5 min ago`. It does not show whether the device is online now.
 
 | State | Meaning |
 | --- | --- |
@@ -167,6 +167,8 @@ A fleet upload is refused whole when any part of it fails.
 `superstack device start` and `superstack device restart` refuse a device in `no code`, `no space`, `rejected` or `failed`. Upload code first.
 
 Storage shows the space the code uses, out of the 96 KiB the device has. The device stores files in 4 KiB blocks. A file of up to 512 bytes shares a block with others, but a larger one takes at least a whole block, so a 600-byte file uses 4 KiB. The file system uses part of the storage too, so it never shows zero.
+
+Signal is the modem's rating of its connection at the device's last check-in: `excellent`, `good`, `normal`, `poor` or `bad`. Use it to choose where to mount the device and its antenna. A weaker signal costs the device more power and time to send each message. The rating updates at each check-in, which happens at least every 15 minutes. `-` means the device reported no rating, because its firmware predates signal or the modem could not evaluate its cell, such as while GPS uses the radio.
 
 ---
 
