@@ -77,9 +77,10 @@ Every function and constant on this page, in page order. Each links to its full 
 | [`network.unassign_message_event()`](#disable-the-message-event-handler) | Disable the message event handler |
 | [`network.connected()`](#check-if-the-network-is-connected) | Check if the network is connected |
 | [`network.low_power_mode()`](#set-low-power-mode) | Set low power mode |
-| [`location.enable()`](#enable-gps) | Enable GPS |
-| [`location.get_latest()`](#get-the-latest-gps-data) | Get the latest GPS data |
-| [`location.disable()`](#disable-gps) | Disable GPS |
+| [`location.gps.enable()`](#enable-gps) | Enable GPS |
+| [`location.gps.get_latest()`](#get-the-latest-gps-data) | Get the latest GPS data |
+| [`location.gps.disable()`](#disable-gps) | Disable GPS |
+| [`location.cell.get_latest()`](#get-the-approximate-location-from-the-cell) | Get the approximate location from the cell |
 | [`crypto.sha256()`](#hash-data-with-sha-256) | Hash data with SHA-256 |
 | [`crypto.hmac_sha256()`](#sign-data-with-hmac-sha-256) | Sign data with HMAC-SHA-256 |
 | [`crypto.encrypt()`](#encrypt-data) | Encrypt data |
@@ -125,7 +126,7 @@ device.digital.set_output("A0", true)
 device.i2c.write(0x12, "\x4F\x01", { sda_pin="B0", scl_pin="B1" })
 
 -- Calling a function with only named arguments. Note how the () can be omitted
-location.enable{ accuracy="LOW" }
+location.gps.enable{ accuracy="LOW" }
 ```
 
 Event handlers, such as those assigned with `device.digital.assign_input_event()`, run only while the code is running. Code that reaches the end of `main.lua` ends, and its handlers stop. To keep handling events, end `main.lua` with a loop:
@@ -1801,13 +1802,13 @@ network.low_power_mode(enabled)
 
 ---
 
-### Location (GPS)
+### Location
 
 #### Enable GPS
 {: .no_toc}
 
 ```lua
-location.enable{ accuracy="HIGH", power_saving="OFF", tracking_interval=1 }
+location.gps.enable{ accuracy="HIGH", power_saving="OFF", tracking_interval=1 }
 ```
 
 {: .note-title }
@@ -1828,7 +1829,7 @@ location.enable{ accuracy="HIGH", power_saving="OFF", tracking_interval=1 }
 
 {: .warning }
 
-> `location.enable()` automatically activates PSM to allow the modem to share hardware with the GPS. This introduces up to **15 minutes of latency** for code uploads, messages, and starting, stopping or restarting the code. To return to real-time updates, call `location.disable()` followed by `network.low_power_mode(false)`, then wait up to 15 minutes.
+> `location.gps.enable()` automatically activates PSM to allow the modem to share hardware with the GPS. This introduces up to **15 minutes of latency** for code uploads, messages, and starting, stopping or restarting the code. To return to real-time updates, call `location.gps.disable()` followed by `network.low_power_mode(false)`, then wait up to 15 minutes.
 >
 > GPS and PSM stay on after the code ends, crashes or is stopped, until code turns them off or the S2 restarts.
 
@@ -1838,10 +1839,10 @@ location.enable{ accuracy="HIGH", power_saving="OFF", tracking_interval=1 }
 >
 > ```lua
 > -- Start GPS with default settings
-> location.enable{}
+> location.gps.enable{}
 >
 > -- Start GPS with low accuracy to save power
-> location.enable{ accuracy="LOW", power_saving="MAX" }
+> location.gps.enable{ accuracy="LOW", power_saving="MAX" }
 > ```
 
 ---
@@ -1850,22 +1851,22 @@ location.enable{ accuracy="HIGH", power_saving="OFF", tracking_interval=1 }
 {: .no_toc}
 
 ```lua
-location.get_latest()
+location.gps.get_latest()
 ```
 
 {: .note-title }
 
 > Returns
 >
-> - **table** - A table of key-value pairs:
->     - `valid` - **boolean** - `true` if the latest fix is valid. If `false`, the location and speed values are from the last valid fix, or `0` before the first. The latest fix stays until the S2 restarts, even after `location.disable()` or after the code ends, so `valid` can be `true` for a fix from an earlier run
+> - **table** - A table of key-value pairs. Every value except `satellites` is `nil` until the first fix since the S2 restarted. After that they hold the latest fix, even after `location.gps.disable()`, after the code ends, or after the fix is lost. Compare `time` with [`time.get_unix_time()`](#get-the-current-unix-timestamp) to see how old the fix is
 >     - `latitude` - **number** - The latitude in degrees
 >     - `longitude` - **number** - The longitude in degrees
->     - `altitude` - **number** - The altitude in meters
 >     - `accuracy` - **number** - The location accuracy in meters
+>     - `time` - **integer** - When the fix was taken, in Unix milliseconds
+>     - `altitude` - **number** - The altitude in meters
 >     - `speed` - **number** - The horizontal speed in meters per second
 >     - `speed_accuracy` - **number** - The speed accuracy in meters per second
->     - `satellites` - **table** - A table of key-value pairs:
+>     - `satellites` - **table** - A table of key-value pairs, present before the first fix too:
 >         - `tracked` - **integer** - The number of satellites currently being tracked
 >         - `in_fix` - **integer** - The number of satellites currently being used for measurement
 >         - `unhealthy` - **integer** - The number of satellites that could not be used for measurement
@@ -1876,15 +1877,15 @@ location.get_latest()
 >
 > ```lua
 > -- GPS must be enabled before getting a location fix
-> location.enable{}
+> location.gps.enable{}
 >
 > -- Avoid network activity while waiting for a fix. It competes
 > -- for the modem hardware and delays acquisition
 > device.sleep(60)
 >
-> local fix = location.get_latest()
+> local fix = location.gps.get_latest()
 >
-> if fix.valid then
+> if fix.latitude then
 >     print(string.format("%.5f, %.5f", fix.latitude, fix.longitude))
 > else
 >     print("No fix yet. Tracking " .. fix.satellites.tracked .. " satellites")
@@ -1897,7 +1898,7 @@ location.get_latest()
 {: .no_toc}
 
 ```lua
-location.disable()
+location.gps.disable()
 ```
 
 {: .note-title }
@@ -1916,8 +1917,43 @@ location.disable()
 >
 > ```lua
 > -- Stop GPS and restore real-time connectivity
-> location.disable()
+> location.gps.disable()
 > network.low_power_mode(false)
+> ```
+
+---
+
+#### Get the approximate location from the cell
+{: .no_toc}
+
+```lua
+location.cell.get_latest()
+```
+
+The location of the cell tower the S2 is attached to, as the cellular network reports it. It needs no GPS and spends no credit. Its accuracy depends on the cell, so check `accuracy` before relying on it. Superstack sends it to the S2 at each check-in, which happens at least every 15 minutes.
+
+{: .note-title }
+
+> Returns
+>
+> - **table** - A table of key-value pairs. Every value is `nil` until Superstack has sent a location since the S2 restarted. Superstack sends none while the network has no location for the cell
+>     - `latitude` - **number** - The latitude in degrees
+>     - `longitude` - **number** - The longitude in degrees
+>     - `accuracy` - **integer** - The radius in meters that the S2 is likely within
+>     - `time` - **integer** - When the network last saw the S2 on that cell, in Unix milliseconds
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> local cell = location.cell.get_latest()
+>
+> if cell.latitude then
+>     print(string.format("%.3f, %.3f within %d m", cell.latitude, cell.longitude, cell.accuracy))
+> else
+>     print("No cell location yet")
+> end
 > ```
 
 ---
@@ -2603,7 +2639,7 @@ dofile(path)
 
 ### Timekeeping
 
-The time is not known until the device first checks in to Superstack, which sets its clock to within 2 seconds and corrects it whenever it drifts further. While [location](#location-gps) is enabled, each GPS fix also sets the clock, to the millisecond of the fix.
+The time is not known until the device first checks in to Superstack, which sets its clock to within 2 seconds and corrects it whenever it drifts further. While [GPS](#enable-gps) is enabled, each GPS fix also sets the clock, to the millisecond of the fix.
 
 #### Get the current Unix timestamp
 {: .no_toc}
