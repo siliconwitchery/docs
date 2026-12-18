@@ -1,6 +1,6 @@
 <figure class="diagram">
 <svg viewBox="0 0 880 490" role="img" aria-labelledby="s1-module-internal-spi-interface-title">
-    <title id="s1-module-internal-spi-interface-title">S1 Module internal SPI bus: the nRF52 drives RESET to the iCE40 and reads DONE from it. SCK, MOSI and CS run from the nRF52 to both the iCE40 and the flash, and MISO returns from both to the nRF52. Setting LOW on RESET will reset the iCE40. CDONE goes HIGH once the FPGA is ready. After configuration, DONE can become a user defined pin. The nRF may talk to either the Flash or FPGA over SPI as long as the user FPGA application uses an inverted CS signal.</title>
+    <title id="s1-module-internal-spi-interface-title">{{ include.title | xml_escape }}</title>
 
     <defs>
         <marker id="s1-module-internal-spi-interface-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">

@@ -1,6 +1,6 @@
 <figure class="diagram">
 <svg viewBox="0 0 880 490" role="img" aria-labelledby="s2-module-antenna-clearance-title">
-    <title id="s2-module-antenna-clearance-title">S2 Module antenna clearance: keep a keep-out area clear of metal around the antenna. It extends 30mm above the top edge of the board, 30mm beyond each side of the board, and 12.2mm down from the top edge of the board.</title>
+    <title id="s2-module-antenna-clearance-title">{{ include.title | xml_escape }}</title>
 
     <defs>
         <marker id="s2-module-antenna-clearance-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">

@@ -97,7 +97,7 @@ The S2 Module features two key devices:
 
 The module includes all supporting circuitry such that no external hardware except a simple power source is needed to operate the device.
 
-{% include diagrams/s2-module-block-diagram.svg %}
+{% include diagrams/s2-module-block-diagram.svg title="S2 Module block diagram: inside the S2 Module, the nRF9151 cellular SoC drives the LTE antenna, which links to the cellular network, and the GNSS antenna, which links to satellites. The pairing button feeds the nRF9151, and the nRF9151 drives the status LEDs. The nRF9151 exchanges data with the 6x IO ports, which offer GPIO, I2C, SPI and analog to external devices, and with the nPM1300 PMIC. The PMIC takes power from the USB power port, exchanges power with the external power port and the battery port, and supplies VIO1 and VIO2 to the IO ports." %}
 
 The device exposes a range of I/O that can be used to connect external devices and features smart power management to run off either external power or a single-cell lithium polymer battery, saving power whenever possible.
 
@@ -109,11 +109,11 @@ The integrated antenna covers the LTE and GPS bands listed in [LTE & GNSS connec
 
 The S2 Module features six IO ports and three power ports. Digital IO is freely configurable across all ports, while analog inputs are limited to certain pins. A detailed description of all the pins is shown in the diagram below.
 
-{% include diagrams/s2-module-top-pinout.svg %}
+{% include diagrams/s2-module-top-pinout.svg title="S2 Module top pinout. IO ports A, B and C are on the left edge, top to bottom, and IO ports F, E and D on the right edge, top to bottom. Ports A and B: pin 1 GND, pin 2 VOUT1, pin 3 A0 or B0, pin 4 A1 or B1. Port C: pin 1 GND, pin 2 VOUT1, pins 3 to 7 C0 to C4. Ports E and F: pin 1 GND, pin 2 VOUT2, pin 3 E0 or F0, pin 4 E1 or F1. Port D: pin 1 GND, pin 2 VOUT2, pins 3 to 7 D0 to D4. C2 to C4 and D0 to D4 support analog input. The power port on the bottom left has pin 1 VSYS, pin 2 VIN and pin 3 GND. The battery port on the bottom right has pin 1 VBATT and pin 2 GND." %}
 
 The bottom of the module additionally exposes the same IO as the physical connectors such that the board can be mounted to a carrier PCB and electrically interfaced via pogo-pins. See the section on [mechanical dimensions](#mechanical-dimensions) for a recommended landing pattern.
 
-{% include diagrams/s2-module-bottom-pinout.svg %}
+{% include diagrams/s2-module-bottom-pinout.svg title="S2 Module bottom pinout: pogo pin pads that carry the same signals as the top connectors, mirrored. IO ports F, E and D are on the left edge, top to bottom, and IO ports A, B and C on the right edge, top to bottom. Ports A and B: pin 1 GND, pin 2 VOUT1, pin 3 A0 or B0, pin 4 A1 or B1. Port C: pin 1 GND, pin 2 VOUT1, pins 3 to 7 C0 to C4. Ports E and F: pin 1 GND, pin 2 VOUT2, pin 3 E0 or F0, pin 4 E1 or F1. Port D: pin 1 GND, pin 2 VOUT2, pins 3 to 7 D0 to D4. C2 to C4 and D0 to D4 support analog input. The battery port pads on the bottom left are pin 1 VBATT and pin 2 GND. The power port pads on the bottom right are pin 1 VSYS, pin 2 VIN and pin 3 GND." %}
 
 The table below summarizes all ports and pins. Pin 1 of every IO port is GND, and pin 2 is the port's power rail. The pin names shown are the exact strings used in [Lua code](/pages/superstack/lua).
 
@@ -139,7 +139,7 @@ The button is the pairing button. It does nothing except pair the module with a 
 
 The status LEDs, meanwhile, indicate the networking and power status of the device throughout the lifetime of the application. 
 
-{% include diagrams/s2-module-button-and-leds.svg %}
+{% include diagrams/s2-module-button-and-leds.svg title="S2 Module status LEDs and button: the power status LED sits left of the pairing button, and the network status LED sits right of it. All three are above the USB-C port." %}
 
 The table below describes each of the LED states.
 
@@ -225,7 +225,7 @@ A country joins this table once all of it has LTE-M coverage. Many more countrie
 
 The module also supports **GPS L1 C/A** and **QZSS L1 C/A** reception with a maximum accuracy of 2.0m in continuous tracking mode, or 3.4m in periodic tracking mode.
 
-{% include diagrams/s2-module-lte-and-gnss.svg %}
+{% include diagrams/s2-module-lte-and-gnss.svg title="S2 Module LTE and GNSS section: the multi-band antenna runs along the top edge of the board. The GNSS matching circuits and the GNSS LNA and filter sit on the left, beside the gps marking. The LTE matching circuits sit on the right, beside the lte marking. The SiP with pre-programmed SIM sits in the centre." %}
 
 ### Antenna considerations
 
@@ -233,13 +233,13 @@ The S2 Module features an integrated multi-band antenna supporting all the LTE a
 
 For optimum GPS accuracy, the antenna should have line of sight to open sky.
 
-{% include diagrams/s2-module-antenna-clearance.svg %}
+{% include diagrams/s2-module-antenna-clearance.svg title="S2 Module antenna clearance: keep a keep-out area clear of metal around the antenna. It extends 30mm above the top edge of the board, 30mm beyond each side of the board, and 12.2mm down from the top edge of the board." %}
 
 ### External antenna variant
 
 If the mounting requirements for the module within an installation make it difficult for the integrated antenna to receive good reception, then a variant of the module is available with external antenna connectors. This variant allows the module to be placed inside metal enclosures with antenna routed outside to achieve better reception.
 
-{% include diagrams/s2-module-external-antenna.svg %}
+{% include diagrams/s2-module-external-antenna.svg title="S2 Module external antenna variant: the external GPS antenna connector sits beside the gps marking on the left of the board, and the external LTE antenna connector sits beside the lte marking on the right." %}
 
 A wide variety of external antennas are available from various manufacturers. LTE antennas should support 698-960MHz and 1745-2200MHz with a VSWR of 3 or better. GPS antennas should support 1575MHz with a VSWR of 2 or better.
 
@@ -254,7 +254,7 @@ Examples of external antennas are listed below:
 
 The S2 Module features an extensive power management solution built in. It can be powered in a variety of ways, includes lithium battery charging capabilities, as well as outputting multiple voltages to power sensors or other low power electronics. Additionally, the power management ensures low power operation of the module, saving power whenever possible.
 
-{% include diagrams/s2-module-power-interfaces.svg %}
+{% include diagrams/s2-module-power-interfaces.svg title="S2 Module power interfaces: adjustable rail 0 powers the three IO ports on the left edge, and adjustable rail 1 powers the three IO ports on the right edge. The external power port, the USB-C power port and the battery port sit along the bottom edge, from left to right." %}
 
 ### Power inputs
 
@@ -264,7 +264,7 @@ The S2 Module features three options for input power:
 - External 5 - 17VDC input – **V<sub>IN</sub>**
 - Single lithium polymer cell – **V<sub>BATT</sub>**
 
-{% include diagrams/s2-module-power-inputs.svg %}
+{% include diagrams/s2-module-power-inputs.svg title="S2 Module power inputs: the external power port takes VIN on pin 2 and GND on pin 3. Its pin 1 is the VSYS output, not an input. The battery port takes VBATT and GND, and a battery temperature sensor sits beside the battery port." %}
 
 The USB-C input takes 5V, and the module draws up to 1.5A from it.
 
@@ -286,7 +286,7 @@ The module has two voltage outputs which can be used for powering external senso
 
 ⁑ – **V<sub>SYS</sub>** is a 5V regulated output which powers everything on the module including **V<sub>OUT1</sub>**, **V<sub>OUT2</sub>**, the radio and battery charging. Its current capability is therefore highly dependent on what else is being powered. Assuming a suitable power input to one of the input ports, **V<sub>SYS</sub>** is capable of providing up to 1A of current.
 
-{% include diagrams/s2-module-power-outputs.svg %}
+{% include diagrams/s2-module-power-outputs.svg title="S2 Module power outputs: ports A, B and C on the left edge carry VOUT1 on pin 2, and ports D, E and F on the right edge carry VOUT2 on pin 2. Pin 1 of every IO port is GND, and the remaining pins are IO, not power. The external power port outputs VSYS on pin 1 and has GND on pin 3. Its pin 2 is the VIN input, not an output." %}
 
 ### Battery charger
 
@@ -303,7 +303,7 @@ The S2 Module comes programmed with the Superstack firmware and a SoftSIM with a
 
 You can erase the module and load your own firmware. This also erases the SoftSIM and the module's Superstack identity, so the module can no longer use the data plan or Superstack.
 
-{% include diagrams/s2-module-programming-port.svg %}
+{% include diagrams/s2-module-programming-port.svg title="S2 Module ARM SWD programming port: a six-pad Tag-Connect footprint on the back of the board, beside port D." %}
 
 The S2 Module is compatible with [Tag-Connect TC2030-CTX](https://www.tag-connect.com/product/tc2030-ctx-6-pin-cable-for-arm-cortex) programming cables, which can be used in conjunction with [Segger J-Link debug probes](https://www.segger.com/debug-trace-embedded-systems/) for firmware development and debugging.
 
@@ -401,7 +401,7 @@ Both variants of the module ships with a plastic housing, as well as a set of ny
 
 The module may be mounted to either a chassis, or a host PCB. If using the internal antenna variant of the module, ensure that there are no metal objects [close to the antenna](#antenna-considerations).
 
-{% include diagrams/s2-module-mounting.svg %}
+{% include diagrams/s2-module-mounting.svg title="S2 Module mounting, exploded from top to bottom: four 12mm M2.5 nylon screws pass through the housing and the S2 Module into four 6mm nylon standoffs on the host PCB, and four 4mm M2.5 nylon screws fix the standoffs from under the host PCB. Pogo pin contacts on the host PCB sit under the module." %}
 
 If mounted to a PCB, it is possible to interface with all of the module power and IO connections using spring loaded pogo pins which press against the gold pads on the bottom of the module. If using the included 6mm standoffs, the following pogo pins are suitable:
 
@@ -412,7 +412,7 @@ If mounted to a PCB, it is possible to interface with all of the module power an
 
 The position of the pre-attached IMEI label is shown below. The label displays the IMEI in both text and QR code format as shown:
 
-{% include diagrams/s2-module-labeling.svg %}
+{% include diagrams/s2-module-labeling.svg title="S2 Module labelling: the IMEI label, with the IMEI digits and a QR code, sits on the back of the board below the S2 Module marking." %}
 
 ## Mechanical dimensions
 

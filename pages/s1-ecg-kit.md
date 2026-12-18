@@ -62,7 +62,7 @@ The block diagram below shows the simplistic nature of devices built with the S1
 
 This design features a single ECG frontend amplifier as the only active external component in the system. All other processing is done within the S1 Module.
 
-{% include diagrams/s1-ecg-kit-block-diagram.svg %}
+{% include diagrams/s1-ecg-kit-block-diagram.svg title="S1 ECG kit block diagram: the left hand, right hand and reference electrodes feed a 3 probe ECG frontend. The S1 Module powers the frontend from its 1.8v rail, and the frontend sends adc in and wakeup to the S1 Module. The USB-C charge port and the debugging port connect to the S1 Module, which drives an LED bar graph. A 150mAh lithium battery connects to the S1 Module through a current measurement point." %}
 
 ---
 
@@ -94,7 +94,7 @@ Seven LEDs on the front of the board display a smooth waveform of the measured E
 
 If required, up to four of the LED pins (**D1 - D4**) can be repurposed as GPIO lines via the solder points on the back of the PCB. This allows you to add additional sensors or peripherals to develop your application.
 
-{% include diagrams/s1-ecg-kit-back.svg %}
+{% include diagrams/s1-ecg-kit-back.svg title="Back of the S1 ECG Kit: the right leg electrode pad on the left, the ECG out test point, test pads D1 to D4, and the battery current pads marked +." %}
 
 Additionally, the raw ECG analog output is also exposed for ease of testing.
 

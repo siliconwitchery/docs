@@ -122,7 +122,7 @@ Write down the id. The next steps call it `<fleet_id>`.
 
 The IMEI is the 15-digit number that identifies your S2. Turn the S2 over. The IMEI is printed on the label on the back, as text and as a QR code.
 
-{% include diagrams/s2-module-labeling.svg %}
+{% include diagrams/s2-module-labeling.svg title="S2 Module labelling: the IMEI label, with the IMEI digits and a QR code, sits on the back of the board below the S2 Module marking." %}
 
 Write down the IMEI. The next steps call it `<imei>`.
 
@@ -134,7 +134,7 @@ Write down the IMEI. The next steps call it `<imei>`.
 1. Plug the other end into your computer or a USB phone charger.
 1. Watch the network status LED, next to the pairing button.
 
-{% include diagrams/s2-superstack-power-and-pairing.svg %}
+{% include diagrams/s2-superstack-power-and-pairing.svg title="S2 Module power and pairing: the USB-C power port sits in the middle of the bottom edge. The pairing button sits above it, and the network status LED sits right of the pairing button." %}
 
 The network status LED comes on while the S2 starts, then blinks slowly while it searches for a cellular network. Wait until it has blinked and then stays on. The S2 is then connected and ready to pair.
 

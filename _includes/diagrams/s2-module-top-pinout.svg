@@ -1,6 +1,6 @@
 <figure class="diagram">
 <svg viewBox="0 0 880 450" role="img" aria-labelledby="s2-module-top-pinout-title">
-    <title id="s2-module-top-pinout-title">S2 Module top pinout. IO ports A, B and C are on the left edge, top to bottom, and IO ports F, E and D on the right edge, top to bottom. Ports A and B: pin 1 GND, pin 2 VOUT1, pin 3 A0 or B0, pin 4 A1 or B1. Port C: pin 1 GND, pin 2 VOUT1, pins 3 to 7 C0 to C4. Ports E and F: pin 1 GND, pin 2 VOUT2, pin 3 E0 or F0, pin 4 E1 or F1. Port D: pin 1 GND, pin 2 VOUT2, pins 3 to 7 D0 to D4. C2 to C4 and D0 to D4 support analog input. The power port on the bottom left has pin 1 VSYS, pin 2 VIN and pin 3 GND. The battery port on the bottom right has pin 1 VBATT and pin 2 GND.</title>
+    <title id="s2-module-top-pinout-title">{{ include.title | xml_escape }}</title>
 
     <image class="hardware" href="/assets/images/s2-module-front.webp" x="301.5" y="20" width="277" height="280" />
 

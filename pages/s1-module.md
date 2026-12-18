@@ -75,7 +75,7 @@ The S1 Module consists of four key devices:
 - Power management IC - [Maxim MAX77654](https://www.maximintegrated.com/en/products/power/power-management-ics/MAX77654.html)
 - 32-Mbit flash - [Adesto AT25SL321](https://www.mouser.se/datasheet/2/590/AT25SL321_112-1385816.pdf)
 
-{% include diagrams/s1-module-block-diagram.svg %}
+{% include diagrams/s1-module-block-diagram.svg title="S1 Module block diagram: the nRF52 (Bluetooth 5.2, 64MHz Cortex M4) exposes 2x GPIO / ADC, and connects over SPI to the flash, which holds FPGA bootcode and user storage, and to the iCE40 FPGA. The nRF52 controls the PMIC over I2C. The PMIC (buck-boost / LDO, cell charger) takes V-charge in, connects to V-battery, and outputs 1.8V to the nRF52 and outside the module, LDO out and buck-boost out. It sends power control to the iCE40 FPGA (5k + LUTs and DSP cores), which exposes 8x GPIO supporting I3C, I2C and SPI." %}
 
 The devices are fully supported internally including all RF, power and decoupling circuitry. Simply connecting a battery powers up the module and brings it into its normal operating mode.
 
@@ -83,7 +83,7 @@ It's recommended to study the [module schematics](#schematics) as well as the da
 
 ## Pinout
 
-{% include diagrams/s1-module-pinout.svg %}
+{% include diagrams/s1-module-pinout.svg title="S1 Module pinout, top view with the antenna at the top. Left side, top to bottom: 1 GND, 2 USBN / D2, 3 D3, 4 D4, 5 USBP / D1, 6 D7, 7 D8, 8 I3C / D6, 9 I3C / D5, 10 VCHG. Right side, top to bottom: 20 GND, 19 SWDCLK, 18 SWDIO, 17 VnRF / VADC, 16 ADC1, 15 ADC2, 14 GND, 13 VIO, 12 VAUX, 11 VBATT." %}
 
 | Pin Number |              Signal               | Direction | Description                                                                                                                                                                                                                                                                                             |
 | :--------: | :-------------------------------: | :-------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -108,7 +108,7 @@ Download and print out a [S1 Module reference card](/assets/images/s1-module-pin
 
 The module may be programmed after assembly through the SWD pins located on pins 18 and 19. Many ARM Cortex debuggers are suitable such as the [J-Link probes](https://www.segger.com/products/debug-probes/j-link/).
 
-{% include diagrams/s1-module-programming-interface.svg %}
+{% include diagrams/s1-module-programming-interface.svg title="S1 Module wiring to a J-Link 20 pin SWD interface: pin 20 GND goes to J-Link GND on pin 4, pin 19 SWDCLK to TCK on pin 9, pin 18 SWDIO to TMS on pin 7, and pin 17 VnRF / VADC to VTREF on pin 1." %}
 
 Note, it is important that the interface voltage matches the voltage of the V<sub>nRF</sub> pin, otherwise the module may be damaged. Additionally, the module shouldn't be powered through the V<sub>nRF</sub> pin during programming, but rather through the V<sub>CHG</sub> or V<sub>BATT</sub> pins.
 
@@ -124,7 +124,7 @@ The module does not expose the FPGA programming interface directly. It is intend
 
 The three devices are internally connected via SPI. The nRF52 controls overall communication flow, though communication is possible in any direction between the three devices.
 
-{% include diagrams/s1-module-internal-spi-interface.svg %}
+{% include diagrams/s1-module-internal-spi-interface.svg title="S1 Module internal SPI bus: the nRF52 drives RESET to the iCE40 and reads DONE from it. SCK, MOSI and CS run from the nRF52 to both the iCE40 and the flash, and MISO returns from both to the nRF52. Setting LOW on RESET will reset the iCE40. CDONE goes HIGH once the FPGA is ready. After configuration, DONE can become a user defined pin. The nRF may talk to either the Flash or FPGA over SPI as long as the user FPGA application uses an inverted CS signal." %}
 
 In order to configure the FPGA with an application binary, the nRF52 must first load the binary onto the flash memory. After this, the FPGA will automatically use that binary after power cycling or resets. The procedure shown below describes this process.
 
@@ -152,7 +152,7 @@ All of the internal devices of the S1 Module are powered from an ultra low power
 
 The PMIC is I2C controlled from the nRF52 which allow the user to dynamically adjust power requirements on they fly.
 
-{% include diagrams/s1-module-power-management.svg %}
+{% include diagrams/s1-module-power-management.svg title="S1 Module power management: inside the PMIC, battery control takes VCHG, charges an external lithium cell, sends a voltage and current monitor to the ADC, and feeds the buck boost. The buck boost outputs VnRF, VFPGA and VAUX, and VAUX also feeds the LDO, which outputs VIO. The control block takes I2C control." %}
 
 ### Battery management
 
@@ -278,11 +278,11 @@ A cutout should be present on the carrier board to clear the passive components 
 
 To ensure good antenna performance, the antenna side of the module should be placed along the edge of the carrier PCB. A good ground connection should be made from pins 1 and 20 to the ground plane of the carrier PCB.
 
-{% include diagrams/s1-module-antenna-edge-placement.svg %}
+{% include diagrams/s1-module-antenna-edge-placement.svg title="S1 Module antenna placement: the SR4W035 antenna sits on the edge of the host PCB, with its long side along the board edge." %}
 
 The area directly below the antenna should not contain any ground pour or signal traces, however on either side of the antenna, a ground fill is recommended.
 
-{% include diagrams/s1-module-antenna-corner-clearance.svg %}
+{% include diagrams/s1-module-antenna-corner-clearance.svg title="S1 Module antenna corner clearance: when the SR4W035 antenna sits on the edge of the host PCB near a corner, keep at least 6mm between the board corner and the antenna." %}
 
 When the module cannot be placed centered to the board edge, it may be placed offset from a corner by 6mm.
 
