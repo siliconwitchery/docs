@@ -1939,7 +1939,7 @@ The location of the cell tower the S2 is attached to, as the cellular network re
 >     - `latitude` - **number** - The latitude in degrees
 >     - `longitude` - **number** - The longitude in degrees
 >     - `accuracy` - **integer** - The radius in meters that the S2 is likely within
->     - `time` - **integer** - When the network last saw the S2 on that cell, in Unix milliseconds
+>     - `time` - **integer** - When the S2 was on that cell, taken at the check-in that brought the location, in Unix milliseconds
 
 {: .note-title }
 
