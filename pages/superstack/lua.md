@@ -11,14 +11,13 @@ nav_order: 2
 
 ---
 
-Superstack devices such as the S2 Module run Lua. You upload your code with the [Superstack CLI](/pages/superstack/cli), and the device runs it. This reference lists every function your code can call to read sensors, drive IO, make web requests and receive messages from your application.
+Superstack devices such as the S2 Module run Lua. You upload your code from your AI app or with the [Superstack CLI](/pages/superstack/cli), and the device runs it. This reference lists every function your code can call to read sensors, drive IO, make web requests and receive messages from your application.
 
 Each function runs C code in the firmware. Lua can't reach the parts of the firmware that check in with Superstack and install updates, so no code you upload can stop the device from receiving new code.
 
-Complete, ready-to-run code is in the example repository. If you write code with an AI agent, the Superstack plugin for Claude Code and Codex teaches it this reference.
+Complete, ready-to-run code for sensors, displays and whole projects is in the [examples](/pages/superstack/examples). To write code with an AI app such as Claude or ChatGPT, [add the Superstack connector](/pages/s2-superstack#step-1-add-superstack-to-your-ai-app), which gives it this reference.
 
 [Examples](/pages/superstack/examples){: .btn .btn-purple}
-[Agent plugin](https://github.com/siliconwitchery/superstack-agent-plugins){: .btn}
 
 ---
 
