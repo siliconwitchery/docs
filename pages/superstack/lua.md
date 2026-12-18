@@ -17,7 +17,7 @@ Each function runs C code in the firmware. Lua can't reach the parts of the firm
 
 Complete, ready-to-run code is in the example repository. If you write code with an AI agent, the Superstack plugin for Claude Code and Codex teaches it this reference.
 
-[Example code](https://github.com/siliconwitchery/s2-lua-examples){: .btn .btn-purple}
+[Examples](/pages/superstack/examples){: .btn .btn-purple}
 [Agent plugin](https://github.com/siliconwitchery/superstack-agent-plugins){: .btn}
 
 ---
@@ -1200,7 +1200,7 @@ device.ws2812.write(pin, colors, { order="GRB", frequency=800000 })
 
 > One write can set up to 1365 LEDs, or 1023 when `order` includes `W`. The LEDs keep their colors until the next write. A write uses one of the four PWM instances while it sends. When [PWM](#output-a-pwm-signal-on-a-pin) uses all four, the pin that started PWM first stops.
 >
-> The data swings to the IO voltage of the port, which starts at 1.8V, so call [`device.power.set_vout(3.3)`](#set-the-io-voltage-for-all-ports) first. PORTA to PORTC share 100mA, as do PORTD to PORTF, and a single LED at full brightness can draw tens of milliamps. Power more LEDs than that allows from a separate supply.
+> The data swings to the IO voltage of the port, which starts at 1.8V, so call [`device.power.set_vout(3.3)`](#set-the-io-voltage-for-all-ports) first. PORTA to PORTC share 100mA, as do PORTD to PORTF, and a single LED at full brightness can draw tens of milliamps. Power more LEDs than that allows from a separate supply. Many addressable LEDs, such as the WS2812B and SK6812, are rated for a supply of 3.5V or more, so a port's 3.3V runs them below their rating.
 
 {: .note-title }
 
@@ -1974,7 +1974,7 @@ device.sleep(time)
 
 {: .note }
 
-> Assigned event handlers continue to fire during sleep. See [assign an event handler](#assign-an-event-handler-for-a-pin-input-change).
+> Assigned event handlers continue to fire during sleep, once every 100 ms, so an event can wait up to 100 ms for its handler. See [assign an event handler](#assign-an-event-handler-for-a-pin-input-change).
 
 {: .note-title }
 

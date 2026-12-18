@@ -20,7 +20,7 @@ The S2 is a cellular IoT module built around the Nordic nRF9151, an ARM system i
 
 [Get started](/pages/s2-superstack){: .btn .btn-purple}
 [Lua reference](/pages/superstack/lua){: .btn .btn-purple}
-[Example code](https://github.com/siliconwitchery/s2-lua-examples){: .btn}
+[Examples](/pages/superstack/examples){: .btn}
 [Agent plugin](https://github.com/siliconwitchery/superstack-agent-plugins){: .btn}
 
 ## Feature summary
