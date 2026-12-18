@@ -24,7 +24,7 @@ This guide takes a new S2 Module from the box to running its first line of Lua o
 
 [Lua reference](/pages/superstack/lua){: .btn .btn-purple}
 [CLI reference](/pages/superstack/cli){: .btn .btn-purple}
-[Example code](https://github.com/siliconwitchery/s2-lua-examples){: .btn}
+[Examples](/pages/superstack/examples){: .btn}
 
 ---
 
@@ -381,5 +381,5 @@ Leave out `imei` to send the message to every device in the fleet. A message can
 - Read the [Lua reference](/pages/superstack/lua) for every function the S2 can run.
 - Read the [CLI reference](/pages/superstack/cli) to manage fleets, members and fleet keys.
 - Read how [credit](/pages/superstack/credit) pays for data, and how to top up.
-- Browse the [example code](https://github.com/siliconwitchery/s2-lua-examples) for sensor drivers and complete projects.
+- Browse the [examples](/pages/superstack/examples) for sensors, displays and complete projects, each with its wiring.
 - Read the [S2 Module datasheet](/pages/s2-module) for the pinout, power and network coverage.

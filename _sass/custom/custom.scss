@@ -437,6 +437,65 @@ div.highlighter-rouge div.highlight {
         stroke: $body-heading-color;
     }
 
+    /* Stemma QT and Qwiic cables use these real wire colours */
+    .cable {
+        filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.7));
+    }
+
+    .cable-wire {
+        fill: none;
+        stroke-width: 4.6;
+    }
+
+    .cable-wire.black {
+        stroke: #2a292f;
+    }
+
+    .cable-wire.red {
+        stroke: #d2382f;
+    }
+
+    .cable-wire.blue {
+        stroke: #2f6ed4;
+    }
+
+    .cable-wire.yellow {
+        stroke: #f0c12e;
+    }
+
+    .cable-wire.green {
+        stroke: #3a9a4a;
+    }
+
+    .cable-wire.white {
+        stroke: #e8e4da;
+    }
+
+    .cable-wire.orange {
+        stroke: #e8842c;
+    }
+
+    .cable-wire.purple {
+        stroke: #8a4fc4;
+    }
+
+    .cable-wire.grey {
+        stroke: #8c8a92;
+    }
+
+    .cable-shine {
+        fill: none;
+        stroke: rgba(255, 255, 255, 0.3);
+        stroke-width: 1.2;
+    }
+
+    .plug {
+        fill: #f6f1e4;
+        stroke: #cfc6ad;
+        stroke-width: 0.6;
+        rx: 1.5px;
+    }
+
     .wire-label {
         fill: $body-heading-color;
         dominant-baseline: central;

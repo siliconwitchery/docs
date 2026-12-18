@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40.0 66.0" width="40.0mm" height="66.0mm">
+<defs>
+<linearGradient id="mask" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c1b20"/><stop offset="1" stop-color="#0d0c0f"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d58e"/><stop offset="0.5" stop-color="#d4a955"/><stop offset="1" stop-color="#a87b33"/></linearGradient>
+<linearGradient id="black" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a393f"/><stop offset="1" stop-color="#151418"/></linearGradient>
+<linearGradient id="tan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9bd8f"/><stop offset="1" stop-color="#9c7f55"/></linearGradient>
+<linearGradient id="art" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9e3cf"/><stop offset="1" stop-color="#d9d2bd"/></linearGradient>
+<radialGradient id="sheen" cx="0.75" cy="0.15" r="0.9"><stop offset="0" stop-color="#ffffff" stop-opacity="0.07"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+<linearGradient id="fade-x" x1="0" y1="0" x2="40.0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="black"/><stop offset="0.1500" stop-color="white"/></linearGradient>
+<linearGradient id="fade-y" x1="0" y1="0" x2="0" y2="66.0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="black"/><stop offset="0.0909" stop-color="white"/><stop offset="0.9091" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient>
+<mask id="fade-across" maskUnits="userSpaceOnUse" x="0" y="0" width="40.0" height="66.0"><rect width="40.0" height="66.0" fill="url(#fade-x)"/></mask>
+<mask id="fade" maskUnits="userSpaceOnUse" x="0" y="0" width="40.0" height="66.0"><rect width="40.0" height="66.0" fill="url(#fade-y)" mask="url(#fade-across)"/></mask>
+</defs>
+<g mask="url(#fade)">
+<rect width="40.0" height="66.0" fill="url(#mask)"/>
+<rect width="9.3" height="66.0" fill="url(#art)"/>
+<circle cx="12.8" cy="2.7" r="2.6" fill="url(#tan)"/>
+<circle cx="12.8" cy="2.7" r="1.7" fill="#8a6a2c"/>
+<circle cx="12.8" cy="2.7" r="1.1" fill="#050506"/>
+<circle cx="12.8" cy="60.7" r="2.6" fill="url(#tan)"/>
+<circle cx="12.8" cy="60.7" r="1.7" fill="#8a6a2c"/>
+<circle cx="12.8" cy="60.7" r="1.1" fill="#050506"/>
+<rect x="15.340" y="55.430" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="9.560" y="55.430" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="15.340" y="52.890" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="9.560" y="52.890" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="15.340" y="50.350" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="9.560" y="50.350" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="15.340" y="47.810" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="9.560" y="47.810" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="15.340" y="45.270" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="9.560" y="45.270" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="15.340" y="42.730" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="9.560" y="42.730" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="15.340" y="40.190" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="9.560" y="40.190" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="15.340" y="37.650" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="9.560" y="37.650" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="15.340" y="35.110" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="9.560" y="35.110" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="15.340" y="32.570" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="9.560" y="32.570" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="15.340" y="30.030" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="9.560" y="30.030" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="15.340" y="27.490" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="9.560" y="27.490" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="15.340" y="24.950" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="9.560" y="24.950" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="15.340" y="22.410" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="9.560" y="22.410" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="15.340" y="19.870" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="9.560" y="19.870" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="15.340" y="17.330" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="9.560" y="17.330" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="15.340" y="14.790" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="9.560" y="14.790" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="15.340" y="12.250" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="9.560" y="12.250" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="15.340" y="9.710" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="9.560" y="9.710" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="15.340" y="7.170" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="9.560" y="7.170" width="0.7" height="0.8" rx="0.1" fill="url(#gold)"/>
+<rect x="10.26" y="6.3" width="5.08" height="50.8" rx="0.2" fill="url(#black)"/>
+<rect x="13.570" y="55.330" width="1" height="1" fill="#050506"/>
+<rect x="11.030" y="55.330" width="1" height="1" fill="#050506"/>
+<rect x="13.570" y="52.790" width="1" height="1" fill="#050506"/>
+<rect x="11.030" y="52.790" width="1" height="1" fill="#050506"/>
+<rect x="13.570" y="50.250" width="1" height="1" fill="#050506"/>
+<rect x="11.030" y="50.250" width="1" height="1" fill="#050506"/>
+<rect x="13.570" y="47.710" width="1" height="1" fill="#050506"/>
+<rect x="11.030" y="47.710" width="1" height="1" fill="#050506"/>
+<rect x="13.570" y="45.170" width="1" height="1" fill="#050506"/>
+<rect x="11.030" y="45.170" width="1" height="1" fill="#050506"/>
+<rect x="13.570" y="42.630" width="1" height="1" fill="#050506"/>
+<rect x="11.030" y="42.630" width="1" height="1" fill="#050506"/>
+<rect x="13.570" y="40.090" width="1" height="1" fill="#050506"/>
+<rect x="11.030" y="40.090" width="1" height="1" fill="#050506"/>
+<rect x="13.570" y="37.550" width="1" height="1" fill="#050506"/>
+<rect x="11.030" y="37.550" width="1" height="1" fill="#050506"/>
+<rect x="13.570" y="35.010" width="1" height="1" fill="#050506"/>
+<rect x="11.030" y="35.010" width="1" height="1" fill="#050506"/>
+<rect x="13.570" y="32.470" width="1" height="1" fill="#050506"/>
+<rect x="11.030" y="32.470" width="1" height="1" fill="#050506"/>
+<rect x="13.570" y="29.930" width="1" height="1" fill="#050506"/>
+<rect x="11.030" y="29.930" width="1" height="1" fill="#050506"/>
+<rect x="13.570" y="27.390" width="1" height="1" fill="#050506"/>
+<rect x="11.030" y="27.390" width="1" height="1" fill="#050506"/>
+<rect x="13.570" y="24.850" width="1" height="1" fill="#050506"/>
+<rect x="11.030" y="24.850" width="1" height="1" fill="#050506"/>
+<rect x="13.570" y="22.310" width="1" height="1" fill="#050506"/>
+<rect x="11.030" y="22.310" width="1" height="1" fill="#050506"/>
+<rect x="13.570" y="19.770" width="1" height="1" fill="#050506"/>
+<rect x="11.030" y="19.770" width="1" height="1" fill="#050506"/>
+<rect x="13.570" y="17.230" width="1" height="1" fill="#050506"/>
+<rect x="11.030" y="17.230" width="1" height="1" fill="#050506"/>
+<rect x="13.570" y="14.690" width="1" height="1" fill="#050506"/>
+<rect x="11.030" y="14.690" width="1" height="1" fill="#050506"/>
+<rect x="13.570" y="12.150" width="1" height="1" fill="#050506"/>
+<rect x="11.030" y="12.150" width="1" height="1" fill="#050506"/>
+<rect x="13.570" y="9.610" width="1" height="1" fill="#050506"/>
+<rect x="11.030" y="9.610" width="1" height="1" fill="#050506"/>
+<rect x="13.570" y="7.070" width="1" height="1" fill="#050506"/>
+<rect x="11.030" y="7.070" width="1" height="1" fill="#050506"/>
+<rect width="40.0" height="66.0" fill="url(#sheen)"/>
+</g>
+<line x1="40.0" y1="0" x2="40.0" y2="66.0" stroke="#3a3840" stroke-width="0.12" mask="url(#fade)"/>
+</svg>
