@@ -13,6 +13,8 @@ nav_order: 3
 
 `superstack` is the command line interface to Superstack. It logs you in, pairs S2 Modules with fleets, uploads Lua to them, streams their logs and manages credit. It is a single static binary.
 
+The CLI serves CI and anyone working without AI. An AI app such as Claude or ChatGPT reaches every feature through the [Superstack connector](/pages/s2-superstack#step-1-add-superstack-to-your-ai-app) instead. Only the CLI follows a log as it arrives, with `superstack tail`, and uploads your code every time you save it, with `superstack dev`.
+
 [Install instructions](https://github.com/siliconwitchery/superstack-cli#install){: .btn .btn-purple}
 [Releases](https://github.com/siliconwitchery/superstack-cli/releases){: .btn}
 

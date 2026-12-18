@@ -1,6 +1,6 @@
 ---
 title: "S2 & Superstack"
-description: Set up your first S2 Module step by step. Install the Superstack CLI, pair the S2 with a fleet and run print("hello world") over cellular.
+description: Set up your first S2 Module from Claude, ChatGPT or the Superstack CLI. Pair the S2 with a fleet and run print("hello world") over cellular.
 image: /assets/images/s2-module-annotated-masthead.png
 nav_order: 2
 has_children: true
@@ -20,7 +20,7 @@ redirect_from:
 
 ![Silicon Witchery S2 Module](/assets/images/s2-module-annotated-masthead.png)
 
-This guide takes a new S2 Module from the box to running its first line of Lua over cellular. It takes about ten minutes.
+This guide takes a new S2 Module from the box to running its first line of Lua over cellular. It takes about ten minutes. You can do it all from an AI app, such as Claude or ChatGPT on your phone or computer, or from the `superstack` CLI on your computer.
 
 [Lua reference](/pages/superstack/lua){: .btn .btn-purple}
 [CLI reference](/pages/superstack/cli){: .btn .btn-purple}
@@ -40,14 +40,119 @@ This guide takes a new S2 Module from the box to running its first line of Lua o
 
 - An S2 Module.
 - A USB-C cable, and a computer or USB phone charger to plug it into.
-- A computer running macOS, Windows or Linux.
+- Claude, ChatGPT, Claude Code or Codex. To work without AI, a computer running macOS, Windows or Linux.
 - A GitHub or GitLab account, to log in to Superstack.
 
 You don't need a SIM card or a data plan. Every S2 has both built in, with [starter credit](/pages/superstack/credit) for its first fleet.
 
 ---
 
-## Step 1: Install the Superstack CLI
+## Step 1: Add Superstack to your AI app
+
+The Superstack connector lets your AI app read these docs, set up your S2, write its Lua and read its log. Add it once, with this URL:
+
+```
+https://supernext.siliconwitchery.com/mcp
+```
+
+To work without AI, skip to [set up with the CLI](#set-up-with-the-cli).
+
+### Add Superstack to Claude
+
+1. On claude.ai or in the Claude desktop app, open **Customize**, then **Connectors**.
+1. Choose **Add custom connector**.
+1. Enter `Superstack` as the name and the URL above, then choose **Add**.
+
+Superstack then works in the Claude mobile app too. On the Free plan, Claude allows one custom connector. On a Team or Enterprise plan, an owner of your organisation adds the connector under **Organization settings**, then **Connectors**.
+
+### Add Superstack to ChatGPT
+
+1. On chatgpt.com, open **Plugins**, choose **+**, then **Add custom MCP server**.
+1. Enter `Superstack` as the name and the URL above as the **Server URL**, and choose **OAuth** for authentication.
+1. Select **I understand and want to continue**, then choose **Create as a plugin**.
+1. Install the plugin, then choose **Connect**.
+
+Superstack then works in the ChatGPT desktop and mobile apps too. In a chat, type `@` and choose Superstack.
+
+### Add Superstack to Claude Code
+
+In a terminal, run:
+
+```sh
+claude mcp add --transport http --scope user superstack https://supernext.siliconwitchery.com/mcp
+```
+
+### Add Superstack to Codex
+
+1. In a terminal, run:
+
+    ```sh
+    codex mcp add superstack --url https://supernext.siliconwitchery.com/mcp
+    ```
+
+1. Log in to Superstack:
+
+    ```sh
+    codex mcp login superstack
+    ```
+
+    Codex opens a page titled **Log in to Superstack**. Choose **Log in with GitHub** or **Log in with GitLab**, and approve the login.
+
+---
+
+## Step 2: Find the IMEI
+
+The IMEI is the 15-digit number that identifies your S2. Turn the S2 over. The IMEI is printed on the label on the back, as text and as a QR code. From a phone, you can show your AI app a photo of the label instead of typing it.
+
+{% include diagrams/s2-module-labeling.svg title="S2 Module labelling: the IMEI label, with the IMEI digits and a QR code, sits on the back of the board below the S2 Module marking." %}
+
+---
+
+## Step 3: Power on the S2
+
+1. Plug the USB-C cable into the USB-C power port on the S2.
+1. Plug the other end into your computer or a USB phone charger.
+1. Watch the network status LED, next to the pairing button.
+
+{% include diagrams/s2-superstack-power-and-pairing.svg title="S2 Module power and pairing: the USB-C power port sits in the middle of the bottom edge. The pairing button sits above it, and the network status LED sits right of the pairing button." %}
+
+The network status LED comes on while the S2 starts, then blinks slowly while it searches for a cellular network. Wait until it has blinked and then stays on. The S2 is then connected and ready to pair.
+
+| Network status LED | Meaning | What to do |
+|--------------------|---------|------------|
+| Slow blinking <br> ▇▇▇▇▁▁▁▁▇▇▇▇▁▁ | Searching for a cellular network | Wait |
+| On <br> ▇▇▇▇▇▇▇▇▇▇▇▇▇▇ | Connected and ready to pair | Go to step 4 |
+| Strobe <br> ▁▇▁▇▁▇▁▇▁▇▁▇▁▇ | Updating its firmware | Wait, and keep it powered |
+
+{: .note }
+**A new S2 often updates its firmware the first time it connects.** The network status LED strobes while the S2 downloads an update, then the S2 restarts to install it, and may repeat this a few times. Keep the S2 powered, and wait until the LED blinks slowly and then stays on. [Automatic firmware updates](/pages/s2-module#automatic-firmware-updates) describes what the S2 does during an update.
+
+If the LED keeps blinking for more than a few minutes, move the S2 closer to a window. Check that your country is in the [S2 coverage list](/pages/s2-module#lte--gnss-connectivity).
+
+---
+
+## Step 4: Ask your AI app to set up the S2
+
+1. Ask your AI app, with your own IMEI:
+
+    > Log me in to Superstack with GitHub, create a fleet called "My first fleet", pair my S2 with IMEI 350457790012345, and make it print hello world.
+
+1. Log in when your AI app asks. A page titled **Log in to Superstack** opens. Choose **Log in with GitHub** or **Log in with GitLab**, and approve the login.
+1. When your AI app asks, press the pairing button on the S2 once, within 60 seconds. The network status LED blinks fast, then turns off once the S2 is paired. From then on, it flashes briefly whenever the S2 sends or receives data. If the S2 is new, pairing gave your fleet its [starter credit](/pages/superstack/credit).
+
+Your AI app does the rest. It uploads the code, which reaches the S2 at its next check-in, then reads the S2's log to check that it printed `hello world`.
+
+Your AI app cannot log in or press the pairing button for you. It asks you to confirm in the chat before it does anything that cannot be undone, such as unpairing a device or deleting a fleet.
+
+You can now unplug the S2, power it from a battery, and ask your AI app to change its code from anywhere with cellular coverage.
+
+---
+
+## Set up with the CLI
+
+These steps set up the S2 with the `superstack` CLI alone, with no AI app. Find the IMEI and power on the S2 as in [step 2](#step-2-find-the-imei) and [step 3](#step-3-power-on-the-s2).
+
+### CLI step 1: Install the Superstack CLI
 
 You set up and program the S2 with `superstack`, a command line tool. Open a terminal and install it.
 
@@ -74,9 +179,7 @@ superstack version
 
 The CLI prints its version number.
 
----
-
-## Step 2: Log in
+### CLI step 2: Log in
 
 1. Run:
 
@@ -98,9 +201,7 @@ The CLI prints its version number.
 1. Enter the code in the browser, and approve the login.
 1. Return to the terminal. The CLI prints `Logged in as` and your email address.
 
----
-
-## Step 3: Create a fleet
+### CLI step 3: Create a fleet
 
 A fleet is a group of devices with its own members, fleet keys and credit. Your S2 must belong to a fleet before it can run code.
 
@@ -114,48 +215,13 @@ The CLI prints the fleet's id:
 Created fleet "My first fleet" with id 12.
 ```
 
-Write down the id. The next steps call it `<fleet_id>`.
+Write down the id. The next steps call it `<fleet_id>`, and call the IMEI from [step 2](#step-2-find-the-imei) `<imei>`.
 
----
-
-## Step 4: Find the IMEI
-
-The IMEI is the 15-digit number that identifies your S2. Turn the S2 over. The IMEI is printed on the label on the back, as text and as a QR code.
-
-{% include diagrams/s2-module-labeling.svg title="S2 Module labelling: the IMEI label, with the IMEI digits and a QR code, sits on the back of the board below the S2 Module marking." %}
-
-Write down the IMEI. The next steps call it `<imei>`.
-
----
-
-## Step 5: Power on the S2
-
-1. Plug the USB-C cable into the USB-C power port on the S2.
-1. Plug the other end into your computer or a USB phone charger.
-1. Watch the network status LED, next to the pairing button.
-
-{% include diagrams/s2-superstack-power-and-pairing.svg title="S2 Module power and pairing: the USB-C power port sits in the middle of the bottom edge. The pairing button sits above it, and the network status LED sits right of the pairing button." %}
-
-The network status LED comes on while the S2 starts, then blinks slowly while it searches for a cellular network. Wait until it has blinked and then stays on. The S2 is then connected and ready to pair.
-
-| Network status LED | Meaning | What to do |
-|--------------------|---------|------------|
-| Slow blinking <br> ▇▇▇▇▁▁▁▁▇▇▇▇▁▁ | Searching for a cellular network | Wait |
-| On <br> ▇▇▇▇▇▇▇▇▇▇▇▇▇▇ | Connected and ready to pair | Go to step 6 |
-| Strobe <br> ▁▇▁▇▁▇▁▇▁▇▁▇▁▇ | Updating its firmware | Wait, and keep it powered |
-
-{: .note }
-**A new S2 often updates its firmware the first time it connects.** The network status LED strobes while the S2 downloads an update, then the S2 restarts to install it, and may repeat this a few times. Keep the S2 powered, and wait until the LED blinks slowly and then stays on. [Automatic firmware updates](/pages/s2-module#automatic-firmware-updates) describes what the S2 does during an update.
-
-If the LED keeps blinking for more than a few minutes, move the S2 closer to a window. Check that your country is in the [S2 coverage list](/pages/s2-module#lte--gnss-connectivity).
-
----
-
-## Step 6: Pair the S2 with your fleet
+### CLI step 4: Pair the S2 with your fleet
 
 Pairing puts your S2 in your fleet. You press the pairing button on the S2, so only someone holding the S2 can pair it.
 
-1. Check that the network status LED is on and not blinking.
+1. Check that the network status LED is on and not blinking, as in [step 3](#step-3-power-on-the-s2).
 1. Run this command, with your IMEI and fleet id. The last word names the device. This guide calls it `bench`.
 
     ```sh
@@ -191,9 +257,7 @@ The CLI asks you to press the button before it checks the IMEI and the fleet, so
 | `superstack: someone is already pairing that device` | Another `superstack device pair` is waiting for the same S2 | Wait 60 seconds for it to time out, then run the command again |
 | `superstack: the device can no longer be paired, start pairing again` | The S2 or the fleet changed while the command waited | Run the command again |
 
----
-
-## Step 7: Run hello world
+### CLI step 5: Run hello world
 
 1. Create a file named `main.lua` that contains one line:
 
@@ -227,47 +291,15 @@ You can now unplug the S2, power it from a battery, and update its code from any
 
 ---
 
-## Set up with an AI agent
-
-The Superstack plugin teaches Claude Code and Codex to write S2 Lua and to run the `superstack` CLI for you. You can use it in place of steps 2, 3, 6 and 7. You still install the CLI and handle the hardware yourself.
-
-1. Install the Superstack CLI, as in [step 1](#step-1-install-the-superstack-cli).
-1. Install the plugin.
-
-    In Claude Code:
-
-    ```
-    /plugin marketplace add siliconwitchery/superstack-agent-plugins
-    /plugin install superstack@siliconwitchery
-    ```
-
-    In Codex:
-
-    ```sh
-    codex plugin marketplace add siliconwitchery/superstack-agent-plugins
-    codex plugin add superstack@siliconwitchery
-    ```
-
-    Codex runs `superstack` outside its sandbox, because the CLI needs network access and saves your login. Approve it when Codex asks.
-
-1. Find the IMEI, as in [step 4](#step-4-find-the-imei).
-1. Power on the S2, and wait until the network status LED stays on, as in [step 5](#step-5-power-on-the-s2).
-1. Ask the agent, with your own IMEI:
-
-    > Log me in to Superstack with GitHub, create a fleet called "My first fleet", pair my S2 with IMEI 350457790012345, and make it print hello world.
-
-1. When the agent logs you in, enter the one-time code in your browser.
-1. When the agent asks, press the pairing button on the S2 within 60 seconds.
-
-The agent cannot enter the login code or press the pairing button for you. It does the rest.
-
-The [plugin repository](https://github.com/siliconwitchery/superstack-agent-plugins) has install steps for other agents and for claude.ai.
-
----
-
 ## Post a temperature to your server
 
 The S2 can make HTTP requests from Lua. Superstack makes each request on the S2's behalf and returns the response to Lua. This example reads an MCP9808 temperature sensor every minute and posts the reading to your server as JSON.
+
+From an AI app, connect the sensor as in the first step below, then ask:
+
+> Read the MCP9808 on PORTA every minute, and post the temperature to https://example.com/temperature as JSON.
+
+With the CLI:
 
 1. Connect an [Adafruit MCP9808 breakout](https://www.adafruit.com/product/5027) to **PORTA** with a Stemma QT or Qwiic cable.
 
@@ -325,6 +357,14 @@ Your server receives a `POST` with a body such as `{"temperature":21.5}`. The se
 
 Your own project can send a message to an S2 with an HTTP `POST` to Superstack. This example turns a motor on and off when the S2 receives the message `on` or `off`.
 
+From an AI app, connect the motor as in the first step below, then ask:
+
+> Turn the motor on pin B0 on when my S2 receives "on", and off when it receives "off". Then create a fleet key called motor for my project.
+
+Your AI app shows the fleet key once. Send the message from your project as in the last step below. Your AI app does not send messages to the S2 itself.
+
+With the CLI:
+
 1. Connect a motor driver board, or a logic-level MOSFET, to **PORTB**. Connect its input to pin **B0**, which is PORTB pin 3, and its ground to PORTB pin 1. Power the motor from its own supply. An S2 IO pin cannot power a motor directly.
 
 1. Replace `main.lua` with this code:
@@ -378,6 +418,7 @@ Leave out `imei` to send the message to every device in the fleet. A message can
 
 ## Next steps
 
+- Ask your AI app anything about the S2 and Superstack. It reads these docs through the connector.
 - Read the [Lua reference](/pages/superstack/lua) for every function the S2 can run.
 - Read the [CLI reference](/pages/superstack/cli) to manage fleets, members and fleet keys.
 - Read how [credit](/pages/superstack/credit) pays for data, and how to top up.
