@@ -80,6 +80,15 @@ Every function and constant on this page, in page order. Each links to its full 
 | [`location.enable()`](#enable-gps) | Enable GPS |
 | [`location.get_latest()`](#get-the-latest-gps-data) | Get the latest GPS data |
 | [`location.disable()`](#disable-gps) | Disable GPS |
+| [`crypto.sha256()`](#hash-data-with-sha-256) | Hash data with SHA-256 |
+| [`crypto.hmac_sha256()`](#sign-data-with-hmac-sha-256) | Sign data with HMAC-SHA-256 |
+| [`crypto.encrypt()`](#encrypt-data) | Encrypt data |
+| [`crypto.decrypt()`](#decrypt-data) | Decrypt data |
+| [`crypto.random()`](#get-random-bytes) | Get random bytes |
+| [`crypto.to_hex()`](#encode-data-as-hex) | Encode data as hex |
+| [`crypto.from_hex()`](#decode-hex-text) | Decode hex text |
+| [`crypto.to_base64()`](#encode-data-as-base64) | Encode data as base64 |
+| [`crypto.from_base64()`](#decode-base64-text) | Decode base64 text |
 | [`print()`](#post-log-to-superstack) | Post log to Superstack |
 | [`device.sleep()`](#sleep-for-a-duration) | Sleep for a duration |
 | [`device.sleep_ms()`](#sleep-for-a-short-duration) | Sleep for a short duration |
@@ -156,6 +165,12 @@ Three basic functions differ from desktop Lua:
 - `require` and `dofile` run another code file. See [code files](#code-files)
 - `load` accepts only text, not precompiled bytecode
 - `loadfile` is not available. Use `require` or `dofile` instead
+
+`math.random` starts from a seed that the hardware random number generator picks each time the code starts. Devices that power up together therefore pick different numbers, so a fleet can spread out its first reports after a power cut:
+
+```lua
+device.sleep(math.random(0, 60))
+```
 
 ---
 
@@ -1904,6 +1919,372 @@ location.disable()
 > location.disable()
 > network.low_power_mode(false)
 > ```
+
+---
+
+## Crypto library
+
+The `crypto` functions hash, sign, encrypt and encode data. Every value they take or return is a Lua string of bytes. A hash, a signature or encrypted data is binary, so [`crypto.to_hex()`](#encode-data-as-hex) or [`crypto.to_base64()`](#encode-data-as-base64) turns it into the text that most web services expect.
+
+A mistake in the code raises an error, such as a key of the wrong length or text that isn't valid hex. Data that fails to decrypt returns `nil` instead, because it comes from outside the code.
+
+### Hashing and signing
+
+#### Hash data with SHA-256
+{: .no_toc}
+
+```lua
+crypto.sha256(data)
+```
+
+{: .note-title }
+
+> Parameters
+>
+> - `data` - **string** - The data to hash
+
+{: .note-title }
+
+> Returns
+>
+> - **string** - The 32-byte SHA-256 hash
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> -- Check a download against the SHA-256 its publisher lists
+> local EXPECTED = "<the published SHA-256, in hex>"
+>
+> local response, err = network.get("https://example.com/calibration.json")
+>
+> if response and crypto.to_hex(crypto.sha256(response.content)) == EXPECTED then
+>     print("Download is intact")
+> end
+> ```
+
+---
+
+#### Sign data with HMAC-SHA-256
+{: .no_toc}
+
+```lua
+crypto.hmac_sha256(key, data)
+```
+
+{: .note-title }
+
+> Parameters
+>
+> - `key` - **string** - The signing key, of any length
+> - `data` - **string** - The data to sign
+
+{: .note-title }
+
+> Returns
+>
+> - **string** - The 32-byte signature
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> -- Sign a webhook, so the receiver knows the data came from code that holds the key
+> local SIGNING_KEY = "<your signing key>"
+>
+> local body = json.encode{ temperature=21.5 }
+>
+> network.post("https://example.com/webhook", body, {
+>     headers={
+>         ["Content-Type"]="application/json",
+>         ["X-Signature"]=crypto.to_hex(crypto.hmac_sha256(SIGNING_KEY, body)),
+>     }
+> })
+> ```
+>
+> The receiver signs the body it got with the same key, and compares the two signatures in constant time. In Python:
+>
+> ```python
+> import hashlib, hmac
+>
+> expected = hmac.new(SIGNING_KEY, body, hashlib.sha256).hexdigest()
+> valid = hmac.compare_digest(expected, request.headers["X-Signature"])
+> ```
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> -- Send a reading to Azure IoT Hub, signed with the device's primary key
+> local HUB = "<hub name>.azure-devices.net"
+> local DEVICE_ID = "<device id>"
+> local DEVICE_KEY = "<primary key from the Azure portal>"
+>
+> local function url_encode(text)
+>     return (text:gsub("[^%w%-%._~]", function(character)
+>         return string.format("%%%02X", character:byte())
+>     end))
+> end
+>
+> -- The token lasts an hour. The clock is known only after the first check-in
+> local resource = url_encode(HUB .. "/devices/" .. DEVICE_ID)
+> local expiry = time.get_unix_time() // 1000 + 3600
+> local signature = crypto.hmac_sha256(crypto.from_base64(DEVICE_KEY), resource .. "\n" .. expiry)
+> local token = "SharedAccessSignature sr=" .. resource .. "&sig=" .. url_encode(crypto.to_base64(signature)) .. "&se=" .. expiry
+>
+> local response, err = network.post(
+>     "https://" .. HUB .. "/devices/" .. DEVICE_ID .. "/messages/events?api-version=2021-04-12",
+>     json.encode{ temperature=21.5 },
+>     { headers={ ["Authorization"]=token, ["Content-Type"]="application/json" } }
+> )
+> ```
+
+---
+
+### Encryption (AES-GCM)
+
+`crypto.encrypt()` and `crypto.decrypt()` use AES-GCM, which also detects any change to the encrypted data. Superstack relays and queues the encrypted data as it is, between the device and your application.
+
+The encryption key is in the code. Superstack stores the code, and the owner and any member of the fleet can download it, so anyone who can download the code can decrypt the data.
+
+AES-GCM does not stop someone sending an old encrypted message again. If a repeated message would do harm, such as a command to open a lock, put a counter or the time in each message, and have the receiver refuse one it has already seen.
+
+#### Encrypt data
+{: .no_toc}
+
+```lua
+crypto.encrypt(key, plaintext)
+```
+
+{: .note-title }
+
+> Parameters
+>
+> - `key` - **string** - The encryption key. 16 bytes selects AES-128, and 32 bytes selects AES-256. Any other length raises the error `key must be 16 or 32 bytes`
+> - `plaintext` - **string** - The data to encrypt
+
+{: .note-title }
+
+> Returns
+>
+> - **string** - A 12-byte nonce, then the encrypted data, then a 16-byte tag. It is 28 bytes longer than `plaintext`
+
+{: .note }
+
+> Each call picks a new random nonce, so encrypting the same data twice gives different results. Python's `AESGCM` and Web Crypto read the result once the first 12 bytes are split off as the nonce.
+>
+> A request body or a message holds at most 4096 bytes, so encrypted data sent either way holds at most 4068 bytes of plaintext.
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> -- Send an encrypted reading to your own server
+> local ENCRYPTION_KEY = crypto.from_hex("<64 hex digits>")
+>
+> network.post("https://example.com/readings", crypto.encrypt(ENCRYPTION_KEY, json.encode{ temperature=21.5 }), {
+>     headers={ ["Content-Type"]="application/octet-stream" }
+> })
+> ```
+>
+> The server decrypts it in Python with the [`cryptography`](https://cryptography.io/) package:
+>
+> ```python
+> from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+>
+> data = request.get_data()
+> reading = AESGCM(ENCRYPTION_KEY).decrypt(data[:12], data[12:], None)
+> ```
+
+---
+
+#### Decrypt data
+{: .no_toc}
+
+```lua
+crypto.decrypt(key, ciphertext)
+```
+
+{: .note-title }
+
+> Parameters
+>
+> - `key` - **string** - The encryption key, 16 or 32 bytes. Any other length raises the error `key must be 16 or 32 bytes`
+> - `ciphertext` - **string** - A 12-byte nonce, then the encrypted data, then a 16-byte tag, as `crypto.encrypt()` returns it
+
+{: .note-title }
+
+> Returns
+>
+> - **string** - The decrypted data, or `nil` if the data was changed, is shorter than 28 bytes, or was encrypted with a different key
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> -- Switch an output from an encrypted message such as {"led":true}
+> local ENCRYPTION_KEY = crypto.from_hex("<64 hex digits>")
+>
+> network.assign_message_event(function(content)
+>     local message = crypto.decrypt(ENCRYPTION_KEY, content)
+>
+>     if message == nil then
+>         print("Ignored a message that failed to decrypt")
+>         return
+>     end
+>
+>     device.digital.set_output("B1", json.decode(message).led)
+> end)
+> ```
+>
+> Your application encrypts the message in Python, then [sends it to the device](/pages/superstack/api):
+>
+> ```python
+> import os, urllib.request
+> from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+>
+> nonce = os.urandom(12)
+> message = nonce + AESGCM(ENCRYPTION_KEY).encrypt(nonce, b'{"led":true}', None)
+>
+> urllib.request.urlopen(urllib.request.Request(
+>     f"https://supernext.siliconwitchery.com/fleets/{FLEET_ID}/messages?imei={IMEI}",
+>     data=message,
+>     headers={"Authorization": f"Bearer {FLEET_KEY}"},
+> ))
+> ```
+
+---
+
+### Random bytes
+
+#### Get random bytes
+{: .no_toc}
+
+```lua
+crypto.random(count)
+```
+
+{: .note-title }
+
+> Parameters
+>
+> - `count` - **integer** - How many bytes to return, from `0`. A negative count raises the error `count cannot be negative`
+
+{: .note-title }
+
+> Returns
+>
+> - **string** - `count` bytes from the hardware random number generator, which nobody can predict
+
+{: .note }
+
+> Use `crypto.random()` for keys and other secrets. [`math.random()`](#standard-libraries) is faster, and suits anything else, such as spreading out retries.
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> -- Print a new AES-256 key, to copy into the code and your application
+> print(crypto.to_hex(crypto.random(32)))
+> ```
+
+---
+
+### Hex and base64
+
+#### Encode data as hex
+{: .no_toc}
+
+```lua
+crypto.to_hex(data)
+```
+
+{: .note-title }
+
+> Parameters
+>
+> - `data` - **string** - The data to encode
+
+{: .note-title }
+
+> Returns
+>
+> - **string** - Two lowercase hex digits for each byte. E.g. `"\x00\xff"` becomes `"00ff"`
+
+---
+
+#### Decode hex text
+{: .no_toc}
+
+```lua
+crypto.from_hex(text)
+```
+
+{: .note-title }
+
+> Parameters
+>
+> - `text` - **string** - Two hex digits for each byte, in either case. Text of odd length, or with any other character, raises the error `text is not valid hex`
+
+{: .note-title }
+
+> Returns
+>
+> - **string** - The decoded bytes
+
+---
+
+#### Encode data as base64
+{: .no_toc}
+
+```lua
+crypto.to_base64(data, { url=false })
+```
+
+{: .note-title }
+
+> Parameters
+>
+> - `data` - **string** - The data to encode
+
+{: .note-title }
+
+> Optional parameters
+>
+> - `url` - **boolean** - If `true`, uses the URL-safe alphabet, with `-` and `_` in place of `+` and `/`, and leaves out the `=` padding. JWTs and values in URLs need this. Defaults to `false`. A value other than `true`, `false` or `nil` raises the error `url must be true or false`
+
+{: .note-title }
+
+> Returns
+>
+> - **string** - The base64 text. E.g. `"\xfb\xff"` becomes `"+/8="`, or `"-_8"` with `url=true`
+
+---
+
+#### Decode base64 text
+{: .no_toc}
+
+```lua
+crypto.from_base64(text)
+```
+
+{: .note-title }
+
+> Parameters
+>
+> - `text` - **string** - Base64 text in either alphabet, with or without `=` padding. Text with spaces, line breaks or any other character, or with a character after the padding, raises the error `text is not valid base64`
+
+{: .note-title }
+
+> Returns
+>
+> - **string** - The decoded bytes
 
 ---
 
