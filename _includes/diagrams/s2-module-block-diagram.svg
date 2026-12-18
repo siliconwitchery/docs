@@ -1,6 +1,6 @@
 <figure class="diagram">
 <svg viewBox="0 0 880 660" role="img" aria-labelledby="s2-module-block-diagram-title">
-    <title id="s2-module-block-diagram-title">S2 Module block diagram: inside the S2 Module, the nRF9151 cellular SoC drives the LTE antenna, which links to the cellular network, and the GNSS antenna, which links to satellites. The pairing button feeds the nRF9151, and the nRF9151 drives the status LEDs. The nRF9151 exchanges data with the 6x IO ports, which offer GPIO, I2C, SPI and analog to external devices, and with the nPM1300 PMIC. The PMIC takes power from the USB power port, exchanges power with the external power port and the battery port, and supplies VIO1 and VIO2 to the IO ports.</title>
+    <title id="s2-module-block-diagram-title">{{ include.title | xml_escape }}</title>
 
     <defs>
         <marker id="s2-module-block-diagram-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">

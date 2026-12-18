@@ -1,6 +1,6 @@
 <figure class="diagram">
 <svg viewBox="0 0 880 440" role="img" aria-labelledby="s2-module-power-inputs-title">
-    <title id="s2-module-power-inputs-title">S2 Module power inputs: the external power port takes VIN on pin 2 and GND on pin 3. Its pin 1 is the VSYS output, not an input. The battery port takes VBATT and GND, and a battery temperature sensor sits beside the battery port.</title>
+    <title id="s2-module-power-inputs-title">{{ include.title | xml_escape }}</title>
 
     <image class="hardware" href="/assets/images/s2-module-front.webp" x="301.5" y="20" width="277" height="280" />
 

@@ -1,6 +1,6 @@
 <figure class="diagram">
 <svg viewBox="0 0 880 450" role="img" aria-labelledby="s1-module-block-diagram-title">
-    <title id="s1-module-block-diagram-title">S1 Module block diagram: the nRF52 (Bluetooth 5.2, 64MHz Cortex M4) exposes 2x GPIO / ADC, and connects over SPI to the flash, which holds FPGA bootcode and user storage, and to the iCE40 FPGA. The nRF52 controls the PMIC over I2C. The PMIC (buck-boost / LDO, cell charger) takes V-charge in, connects to V-battery, and outputs 1.8V to the nRF52 and outside the module, LDO out and buck-boost out. It sends power control to the iCE40 FPGA (5k + LUTs and DSP cores), which exposes 8x GPIO supporting I3C, I2C and SPI.</title>
+    <title id="s1-module-block-diagram-title">{{ include.title | xml_escape }}</title>
 
     <defs>
         <marker id="s1-module-block-diagram-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">

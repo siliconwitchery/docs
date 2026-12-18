@@ -1,0 +1,12 @@
+---
+layout: null
+search_exclude: true
+---
+# {{ site.title }}
+
+> {{ site.description }} Each link is the page's Markdown source.
+
+## Pages
+{% assign sources = site.pages | sort: "path" %}
+{% for page in sources %}{% assign folder = page.path | slice: 0, 6 %}{% unless page.redirect_to %}{% if page.path == "index.md" or folder == "pages/" %}- [{{ page.title }}](https://raw.githubusercontent.com/siliconwitchery/docs/main/{{ page.path }}): {{ page.description }}
+{% endif %}{% endunless %}{% endfor %}

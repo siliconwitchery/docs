@@ -1,6 +1,6 @@
 <figure class="diagram">
 <svg viewBox="0 0 880 550" role="img" aria-labelledby="s1-module-power-management-title">
-    <title id="s1-module-power-management-title">S1 Module power management: inside the PMIC, battery control takes VCHG, charges an external lithium cell, sends a voltage and current monitor to the ADC, and feeds the buck boost. The buck boost outputs VnRF, VFPGA and VAUX, and VAUX also feeds the LDO, which outputs VIO. The control block takes I2C control.</title>
+    <title id="s1-module-power-management-title">{{ include.title | xml_escape }}</title>
 
     <defs>
         <marker id="s1-module-power-management-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">

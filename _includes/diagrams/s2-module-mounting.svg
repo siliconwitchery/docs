@@ -1,6 +1,6 @@
 <figure class="diagram">
 <svg viewBox="0 0 880 520" role="img" aria-labelledby="s2-module-mounting-title">
-    <title id="s2-module-mounting-title">S2 Module mounting, exploded from top to bottom: four 12mm M2.5 nylon screws pass through the housing and the S2 Module into four 6mm nylon standoffs on the host PCB, and four 4mm M2.5 nylon screws fix the standoffs from under the host PCB. Pogo pin contacts on the host PCB sit under the module.</title>
+    <title id="s2-module-mounting-title">{{ include.title | xml_escape }}</title>
 
     <image class="hardware" href="/assets/images/s2-module-exploded.webp" x="220" y="20" width="440" height="476.8" />
 

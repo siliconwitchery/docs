@@ -1,6 +1,6 @@
 <figure class="diagram">
 <svg viewBox="0 0 880 320" role="img" aria-labelledby="s1-module-pinout-title">
-    <title id="s1-module-pinout-title">S1 Module pinout, top view with the antenna at the top. Left side, top to bottom: 1 GND, 2 USBN / D2, 3 D3, 4 D4, 5 USBP / D1, 6 D7, 7 D8, 8 I3C / D6, 9 I3C / D5, 10 VCHG. Right side, top to bottom: 20 GND, 19 SWDCLK, 18 SWDIO, 17 VnRF / VADC, 16 ADC1, 15 ADC2, 14 GND, 13 VIO, 12 VAUX, 11 VBATT.</title>
+    <title id="s1-module-pinout-title">{{ include.title | xml_escape }}</title>
 
     <image class="hardware" href="/assets/images/s1-module-front.webp" x="365.5" y="20" width="149" height="280" />
 

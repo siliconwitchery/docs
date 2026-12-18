@@ -1,6 +1,6 @@
 <figure class="diagram">
 <svg viewBox="0 0 880 580" role="img" aria-labelledby="s1-ecg-kit-block-diagram-title">
-    <title id="s1-ecg-kit-block-diagram-title">S1 ECG kit block diagram: the left hand, right hand and reference electrodes feed a 3 probe ECG frontend. The S1 Module powers the frontend from its 1.8v rail, and the frontend sends adc in and wakeup to the S1 Module. The USB-C charge port and the debugging port connect to the S1 Module, which drives an LED bar graph. A 150mAh lithium battery connects to the S1 Module through a current measurement point.</title>
+    <title id="s1-ecg-kit-block-diagram-title">{{ include.title | xml_escape }}</title>
 
     <defs>
         <marker id="s1-ecg-kit-block-diagram-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">

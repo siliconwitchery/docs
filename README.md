@@ -32,9 +32,3 @@ This project uses a [Nix](https://nixos.org) flake to provide its toolchain. The
     ```
 
 1. Open <http://localhost:4001>. The site rebuilds and refreshes your browser automatically as you edit.
-
-1. To check the plain Markdown copies that agents read, build the site and write them into `_site`:
-
-    ```sh
-    bundle exec jekyll build && bundle exec ruby _scripts/agent_markdown.rb _site
-    ```

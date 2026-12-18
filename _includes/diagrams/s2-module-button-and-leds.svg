@@ -1,6 +1,6 @@
 <figure class="diagram">
 <svg viewBox="0 0 880 360" role="img" aria-labelledby="s2-module-button-and-leds-title">
-    <title id="s2-module-button-and-leds-title">S2 Module status LEDs and button: the power status LED sits left of the pairing button, and the network status LED sits right of it. All three are above the USB-C port.</title>
+    <title id="s2-module-button-and-leds-title">{{ include.title | xml_escape }}</title>
 
     <image class="hardware" href="/assets/images/s2-module-front.webp" x="301.5" y="20" width="277" height="280" />
 

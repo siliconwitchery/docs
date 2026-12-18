@@ -1,6 +1,6 @@
 <figure class="diagram">
 <svg viewBox="0 0 880 300" role="img" aria-labelledby="s1-module-antenna-corner-clearance-title">
-    <title id="s1-module-antenna-corner-clearance-title">S1 Module antenna corner clearance: when the SR4W035 antenna sits on the edge of the host PCB near a corner, keep at least 6mm between the board corner and the antenna.</title>
+    <title id="s1-module-antenna-corner-clearance-title">{{ include.title | xml_escape }}</title>
 
     <defs>
         <marker id="s1-module-antenna-corner-clearance-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
