@@ -1,7 +1,7 @@
 ---
 title: S2 examples
 parent: "S2 & Superstack"
-description: Complete S2 Module Lua programs, each with the parts to buy, the wiring, the code and how it works.
+description: Complete S2 Module examples, each with the parts to buy, the wiring, the Lua code and how it works.
 image: /assets/images/s2-module-annotated-masthead.png
 nav_order: 6
 has_children: true
@@ -13,7 +13,7 @@ has_toc: false
 
 ---
 
-Each example is a complete program for the S2 Module. Its page lists the parts, shows the wiring, gives the code to upload and explains how it works. The [Lua reference](/pages/superstack/lua) shows how to call each function on its own.
+Each example is complete. Its page lists the parts, shows the wiring, gives the code to upload and explains how it works. The [Lua reference](/pages/superstack/lua) shows how to call each function on its own.
 
 ---
 
