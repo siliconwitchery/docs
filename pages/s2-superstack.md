@@ -146,6 +146,20 @@ Your AI app cannot log in or press the pairing button for you. It asks you to co
 
 You can now unplug the S2, power it from a battery, and ask your AI app to change its code from anywhere with cellular coverage.
 
+### What your AI app does
+
+For the request above, your AI app calls these Superstack tools in order. Superstack answers each one with the line shown:
+
+| Tool | What it does | Superstack answers |
+| --- | --- | --- |
+| `log_in` | Logs you in | `You are logged in to Superstack as you@example.com.` |
+| `create_fleet` | Creates the fleet | `Created the fleet My first fleet with id 12.` |
+| `pair_device` | Pairs the S2 once you press its pairing button | `Paired device 350457790012345 with fleet 12.` |
+| `upload_code` | Uploads a `main.lua` that holds `print("hello world")` | `Uploaded the code to device 350457790012345. It picks up the code at its next check-in.` |
+| `read_log` | Reads the fleet's log | The log shows `Code started`, `hello world` and `Code ended` |
+
+Your AI app also calls `list_docs` and `read_docs` to read these docs before it writes code. If pairing fails, your AI app shows one of the messages in the table under [CLI step 4](#cli-step-4-pair-the-s2-with-your-fleet), without the `superstack:` prefix.
+
 ---
 
 ## Set up with the CLI

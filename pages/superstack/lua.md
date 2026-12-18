@@ -18,7 +18,6 @@ Each function runs C code in the firmware. Lua can't reach the parts of the firm
 Complete, ready-to-run code for sensors, displays and whole projects is in the [examples](/pages/superstack/examples). To write code with an AI app such as Claude or ChatGPT, [add the Superstack connector](/pages/s2-superstack#step-1-add-superstack-to-your-ai-app), which gives it this reference.
 
 [Examples](/pages/superstack/examples){: .btn .btn-purple}
-[Add Superstack to your AI app](/pages/s2-superstack#step-1-add-superstack-to-your-ai-app){: .btn}
 
 ---
 
