@@ -29,11 +29,11 @@ A badge like this at a trade show hands each visitor a link to your product and 
 ## What you need
 
 - An S2 Module paired with a fleet. [Get started](/pages/s2-superstack) pairs one.
-- An [Adafruit ST25DV16K I2C RFID EEPROM Breakout - STEMMA QT / Qwiic](https://www.adafruit.com/product/4701), the NFC tag. The [ST25DV datasheet](https://cdn-learn.adafruit.com/assets/assets/000/093/906/original/st25dv04k.pdf) lists its registers and memory.
-- An [Adafruit MCP9808 High Accuracy I2C Temperature Sensor Breakout - STEMMA QT / Qwiic](https://www.adafruit.com/product/5027). The [MCP9808 datasheet](https://cdn-shop.adafruit.com/datasheets/MCP9808.pdf) lists its registers.
-- A [SparkFun Indoor Air Quality Sensor - ENS160 (Qwiic)](https://www.sparkfun.com/sparkfun-indoor-air-quality-sensor-ens160-qwiic.html). The [ENS160 datasheet](https://cdn.sparkfun.com/assets/3/c/7/5/5/SC-001224-DS-7-ENS160-Datasheet.pdf) lists its registers.
+- An [Adafruit ST25DV16K I2C RFID EEPROM Breakout - STEMMA QT / Qwiic](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4701/13688447), the NFC tag. The [ST25DV datasheet](https://cdn-learn.adafruit.com/assets/assets/000/093/906/original/st25dv04k.pdf) lists its registers and memory.
+- An [Adafruit MCP9808 High Accuracy I2C Temperature Sensor Breakout - STEMMA QT / Qwiic](https://www.digikey.com/en/products/detail/adafruit-industries-llc/5027/14291401). The [MCP9808 datasheet](https://cdn-shop.adafruit.com/datasheets/MCP9808.pdf) lists its registers.
+- A [SparkFun Indoor Air Quality Sensor - ENS160 (Qwiic)](https://www.digikey.com/en/products/detail/sparkfun-electronics/20844/17051399). The [ENS160 datasheet](https://cdn.sparkfun.com/assets/3/c/7/5/5/SC-001224-DS-7-ENS160-Datasheet.pdf) lists its registers.
 - A [SparkFun Transparent Graphical OLED Breakout (Qwiic)](https://github.com/sparkfun/Qwiic_Transparent_Graphical_OLED), whose display is driven by an SSD1309 controller. The [SSD1309 datasheet](https://www.hpinfotech.ro/SSD1309.pdf) lists its commands.
-- Four Stemma QT or Qwiic cables.
+- Four [Stemma QT or Qwiic cables](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4210/10230021).
 - A single-cell lithium polymer battery on the S2's battery port, to wear the badge.
 - A server with a public address that accepts a `POST`.
 

@@ -29,9 +29,9 @@ An S2 at a remote site, such as a farm, a mooring or a building site, can report
 ## What you need
 
 - An S2 Module paired with a fleet. [Get started](/pages/s2-superstack) pairs one.
-- An [Adafruit Sensirion SHT45 temperature and humidity sensor](https://www.adafruit.com/product/5665). The [SHT4x datasheet](https://cdn-shop.adafruit.com/product-files/5665/5665_Datasheet_SHT4x.pdf) lists its commands.
-- An [Adafruit BMP280 breakout](https://www.adafruit.com/product/2651). The [BMP280 datasheet](https://cdn-shop.adafruit.com/datasheets/BST-BMP280-DS001-11.pdf) lists its registers.
-- Two Stemma QT or Qwiic cables.
+- An [Adafruit Sensirion SHT45 temperature and humidity sensor](https://www.digikey.com/en/products/detail/adafruit-industries-llc/5665/17831054). The [SHT4x datasheet](https://cdn-shop.adafruit.com/product-files/5665/5665_Datasheet_SHT4x.pdf) lists its commands.
+- An [Adafruit BMP280 breakout](https://www.digikey.com/en/products/detail/adafruit-industries-llc/2651/5604371). The [BMP280 datasheet](https://cdn-shop.adafruit.com/datasheets/BST-BMP280-DS001-11.pdf) lists its registers.
+- Two [Stemma QT or Qwiic cables](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4210/10230021).
 - A server with a public address that accepts a `POST`.
 
 ---

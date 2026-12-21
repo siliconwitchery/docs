@@ -29,10 +29,10 @@ A microphone on an S2 can watch the noise level at a building site or a venue, a
 ## What you need
 
 - An S2 Module paired with a fleet. [Get started](/pages/s2-superstack) pairs one.
-- An [Adafruit PDM Microphone Breakout with JST SH Connector](https://www.adafruit.com/product/4346). Adafruit's [PDM microphone guide](https://learn.adafruit.com/adafruit-pdm-microphone-breakout) describes its pins.
-- An [Adafruit NeoPixel Ring - 12 x 5050 RGBW LEDs w/ Integrated Drivers - Cool White](https://www.adafruit.com/product/2853). The [SK6812RGBW datasheet](https://cdn-shop.adafruit.com/product-files/2853/P2853_SK6812RGBW_REV01.pdf) describes its LEDs.
-- A Stemma QT or Qwiic cable, for the microphone.
-- An [Adafruit STEMMA QT / Qwiic JST SH 4-pin to Premium Male Headers Cable](https://www.adafruit.com/product/4209), for the ring.
+- An [Adafruit PDM Microphone Breakout with JST SH Connector](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4346/10447003). Adafruit's [PDM microphone guide](https://learn.adafruit.com/adafruit-pdm-microphone-breakout) describes its pins.
+- An [Adafruit NeoPixel Ring - 12 x 5050 RGBW LEDs w/ Integrated Drivers - Cool White](https://www.digikey.com/en/products/detail/adafruit-industries-llc/2853/5878293). The [SK6812RGBW datasheet](https://cdn-shop.adafruit.com/product-files/2853/P2853_SK6812RGBW_REV01.pdf) describes its LEDs.
+- A [Stemma QT or Qwiic cable](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4210/10230021), for the microphone.
+- An [Adafruit STEMMA QT / Qwiic JST SH 4-pin to Premium Male Headers Cable](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4209/10230003), for the ring.
 - A soldering iron.
 
 ---

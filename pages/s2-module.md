@@ -247,8 +247,8 @@ To keep within EU radio frequency exposure limits, an LTE antenna must have a ga
 
 Examples of external antennas are listed below:
 
-- LTE: [Pulse BTPA0061204G0C4Axx](https://www.mouser.se/datasheet/2/447/datasheet_btpa0061204g0c4axx_2321p_tds_draft_v01_2-3450051.pdf)
-- GPS: [Pulse ANTX100P001B15163](https://www.mouser.se/datasheet/2/447/An_PCB_GPS_ANTX100P001B15163_0-2932826.pdf)
+- LTE: Pulse BTPA0061204G0C4A, with a [100mm](https://www.digikey.com/en/products/detail/pulse-electronics/BTPA0061204G0C4A04/23615135), [200mm](https://www.digikey.com/en/products/detail/pulse-electronics/BTPA0061204G0C4A03/23616867) or [312mm](https://www.digikey.com/en/products/detail/pulse-electronics/BTPA0061204G0C4A02/23613286) cable
+- GPS: [Pulse ANTX100P001B15163](https://www.digikey.com/en/products/detail/pulse-electronics/ANTX100P001B15163/29447684)
 
 ## Power & battery interface
 
@@ -426,8 +426,22 @@ The S2 Module is available in the following SKUs:
 
 | Description | Part number | Package quantity |
 |-------------|:-----------:|:----------------:|
-| S2 Module with integrated antenna          | S2-MODULE         | 1
-| S2 Module with external antenna connectors | S2-MODULE-EXT-ANT | 1
+| S2 Module with integrated antenna          | [S2-MODULE](https://www.digikey.com/en/products/detail/silicon-witchery/S2-MODULE/27621234)         | 1
+| S2 Module with external antenna connectors | [S2-MODULE-EXT-ANT](https://www.digikey.com/en/products/detail/silicon-witchery/S2-MODULE-EXT-ANT/27621233) | 1
+
+### Cables, antennas and batteries
+
+DigiKey sells the S2 and every part linked below, so a whole project fits in one DigiKey order. DigiKey ships an order free once it passes the free-shipping threshold for your region. Each [S2 example](/pages/superstack/examples) lists the sensors and cables it needs, with DigiKey links.
+
+| S2 connector | Mates with | Ready-made cables and parts |
+|--------------|------------|-----------------------------|
+| PORTA, PORTB, PORTE, PORTF: JST SH 4-pin, 1.0mm pitch (SM04B-SRSS-TB) | Any Stemma QT or Qwiic cable | [100mm cable](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4210/10230021), [cable to male header pins](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4209/10230003), [cable to female jumper sockets](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4397/10824270)
+| PORTC, PORTD: JST SH 7-pin, 1.0mm pitch (SM07B-SRSS-TB) | [JST SHR-07V-S-B housing](https://www.digikey.com/en/products/detail/jst-sales-america-inc/SHR-07V-S-B/759871) | [JST ASSHSSH28K152 pre-crimped leads](https://www.digikey.com/en/products/detail/jst-sales-america-inc/ASSHSSH28K152/6009452), one per pin. They push into the housing with no crimp tool
+| Power port: JST PH 3-pin, 2.0mm pitch (S3B-PH-SM4-TB) | [JST PHR-3 housing](https://www.digikey.com/en/products/detail/jst-sales-america-inc/PHR-3/527357) | [JST ASPHSPH24K102 pre-crimped leads](https://www.digikey.com/en/products/detail/jst-sales-america-inc/ASPHSPH24K102/9918854), one per pin
+| Battery port: JST PH 2-pin, 2.0mm pitch (S2B-PH-SM4-TB) | [JST PHR-2 housing](https://www.digikey.com/en/products/detail/jst-sales-america-inc/PHR-2/608607), or a single-cell lithium polymer battery with a JST PH plug | [JST ASPHSPH24K102 pre-crimped leads](https://www.digikey.com/en/products/detail/jst-sales-america-inc/ASPHSPH24K102/9918854), one per pin
+| LTE and GPS antenna connectors on S2-MODULE-EXT-ANT: U.FL | The antennas in [External antenna variant](#external-antenna-variant) | 
+
+Batteries with a JST PH plug don't all use the same polarity. Before plugging one in, check that its positive wire goes to pin 1, V<sub>BATT</sub>, as the [pinout](#pinout) shows.
 
 ## Compliance
 

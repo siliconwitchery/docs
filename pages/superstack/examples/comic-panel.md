@@ -29,8 +29,8 @@ An e-paper display keeps its picture without power, so an S2 can drive a sign or
 ## What you need
 
 - An S2 Module paired with a fleet. [Get started](/pages/s2-superstack) pairs one.
-- A [Pimoroni Inky Impression 7.3" (2025 Edition)](https://shop.pimoroni.com/products/inky-impression?variant=55186435244411), an 800 × 480 pixel Spectra 6 e-paper display in six colours. Pimoroni publishes its [schematic](https://cdn.shopify.com/s/files/1/0174/1800/files/inky_impression_73_spectra_schematic.pdf?v=1745854872) and a [dimensional drawing](https://cdn.shopify.com/s/files/1/0174/1800/files/inky-impression-7-drawing.png?v=1781267582).
-- Two [Adafruit STEMMA QT / Qwiic JST SH 4-pin to Premium Male Headers cables](https://www.adafruit.com/product/4209), or other Stemma QT or Qwiic cables that end in male jumper pins.
+- A [Pimoroni Inky Impression 7.3" (2025 Edition)](https://www.digikey.com/en/products/detail/pimoroni-ltd/PIM773/30814213), an 800 × 480 pixel Spectra 6 e-paper display in six colours. Pimoroni publishes its [schematic](https://cdn.shopify.com/s/files/1/0174/1800/files/inky_impression_73_spectra_schematic.pdf?v=1745854872) and a [dimensional drawing](https://cdn.shopify.com/s/files/1/0174/1800/files/inky-impression-7-drawing.png?v=1781267582).
+- Two [Adafruit STEMMA QT / Qwiic JST SH 4-pin to Premium Male Headers cables](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4209/10230003), or other Stemma QT or Qwiic cables that end in male jumper pins.
 - A male-to-male jumper wire.
 
 ---
