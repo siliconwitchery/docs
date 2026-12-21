@@ -151,6 +151,8 @@ A fleet upload is refused whole when any part of it fails.
 
 `superstack device list` shows each device's IMEI, name, fleet, state, storage, signal and when it was last seen. Last seen is the last time the device reached Superstack, such as `just now` or `5 min ago`. It does not show whether the device is online now.
 
+When the cellular network reports an outage, `superstack device list` names it below the table, with a link to follow it. The outage may be why a device has not been seen. `--json` leaves it out.
+
 | State | Meaning |
 | --- | --- |
 | `running` | The code is running |
