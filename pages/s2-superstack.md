@@ -315,7 +315,7 @@ From an AI app, connect the sensor as in the first step below, then ask:
 
 With the CLI:
 
-1. Connect an [Adafruit MCP9808 breakout](https://www.adafruit.com/product/5027) to **PORTA** with a Stemma QT or Qwiic cable.
+1. Connect an [Adafruit MCP9808 breakout](https://www.digikey.com/en/products/detail/adafruit-industries-llc/5027/14291401) to **PORTA** with a Stemma QT or Qwiic cable.
 
 1. Replace `main.lua` with this code, and set `SERVER_URL` to an endpoint on your server:
 

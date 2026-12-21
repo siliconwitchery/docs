@@ -27,8 +27,8 @@ This example measures distance with a VL53L0X laser time-of-flight sensor every 
 ## What you need
 
 - An S2 Module paired with a fleet. [Get started](/pages/s2-superstack) pairs one.
-- An [Adafruit VL53L0X Time of Flight Distance Sensor](https://www.adafruit.com/product/3317). The [VL53L0X datasheet](https://www.st.com/resource/en/datasheet/vl53l0x.pdf) describes the sensor and its measurement timing. Adafruit rates the breakout at about 30 mm to 1.2 m with the default settings this code uses.
-- A Stemma QT or Qwiic cable.
+- An [Adafruit VL53L0X Time of Flight Distance Sensor](https://www.digikey.com/en/products/detail/adafruit-industries-llc/3317/6569762). The [VL53L0X datasheet](https://www.st.com/resource/en/datasheet/vl53l0x.pdf) describes the sensor and its measurement timing. Adafruit rates the breakout at about 30 mm to 1.2 m with the default settings this code uses.
+- A [Stemma QT or Qwiic cable](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4210/10230021).
 - A server with a public address that accepts a `POST`.
 
 ---

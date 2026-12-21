@@ -29,8 +29,8 @@ The same drawing approach lets an S2 show readings or a status screen on a small
 ## What you need
 
 - An S2 Module paired with a fleet. [Get started](/pages/s2-superstack) pairs one.
-- An [Adafruit 1.9" 320x170 Color IPS TFT Display - ST7789](https://www.adafruit.com/product/5394), with an 11-pin male header soldered into its header holes. The [ST7789V datasheet](https://newhavendisplay.com/content/datasheets/ST7789V.pdf) lists the display controller's commands.
-- Two [Adafruit STEMMA QT / Qwiic JST SH 4-pin Cable with Premium Female Sockets](https://www.adafruit.com/product/4397), or other Stemma QT or Qwiic cables that end in female jumper sockets.
+- An [Adafruit 1.9" 320x170 Color IPS TFT Display - ST7789](https://www.digikey.com/en/products/detail/adafruit-industries-llc/5394/21283798), with an 11-pin male header soldered into its header holes. The [ST7789V datasheet](https://newhavendisplay.com/content/datasheets/ST7789V.pdf) lists the display controller's commands.
+- Two [Adafruit STEMMA QT / Qwiic JST SH 4-pin Cable with Premium Female Sockets](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4397/10824270), or other Stemma QT or Qwiic cables that end in female jumper sockets.
 - A soldering iron.
 
 ---

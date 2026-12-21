@@ -21,7 +21,7 @@ The S2 is an LTE-M IoT module with the SIM and prepaid data built in, and Supers
 
 ### Add Superstack to your AI app first
 
-Start here, before you buy anything. The Superstack connector gives Claude, ChatGPT, Claude Code or Codex the S2 and Superstack docs, with no account and no S2. Ask it whether the S2 suits your project. Once you have an S2, it sets the S2 up and codes it for you. Add it with this URL:
+Start here, before you buy anything. The Superstack connector gives Claude, ChatGPT, Claude Code or Codex the S2 and Superstack docs, with no account and no S2. Ask it whether the S2 suits your project. From then on, your AI app knows the S2 whenever you build an IoT project, and once you have an S2, it sets the S2 up and codes it for you. Add it with this URL:
 
 ```
 https://supernext.siliconwitchery.com/mcp
@@ -29,13 +29,19 @@ https://supernext.siliconwitchery.com/mcp
 
 [Add Superstack to your AI app](/pages/s2-superstack#step-1-add-superstack-to-your-ai-app){: .btn .btn-purple}
 
-### Buy, explore or build
+### Who the S2 is for
 
-- **Buy an S2.** Check the [S2 datasheet](/pages/s2-module), then [choose an S2 and order it](https://www.siliconwitchery.com/pricing).
-- **See what it can do.** Each of the [S2 examples](/pages/superstack/examples) gives the parts, wiring and code for one project.
-- **Start building.** [Get started](/pages/s2-superstack) takes a new S2 from the box to its first line of Lua in about ten minutes.
+- **People who never write code**, such as artists and product owners. Tell your AI app what you want, and it shows the wiring, writes the code and watches the S2.
+- **Hobby projects**, such as a bicycle tracker with no IoT backend to build, or a weather station in a hard-to-reach place whose code and settings change remotely.
+- **Professional projects**, such as a small manufacturer that monitors and updates the machines it has sold, an equipment rental business that tracks where its gear is, or a farm that watches its water tanks and pumps across distant fields.
 
-The [Lua reference](/pages/superstack/lua) and the [Superstack API](/pages/superstack/api) cover everything your code and your own project can reach. For automation and CI, use the [Superstack CLI](/pages/superstack/cli).
+### Evaluate, order or hire us
+
+- **Evaluate the S2.** The [S2 datasheet](/pages/s2-module) gives the ports, power, coverage and connectors, the [Lua reference](/pages/superstack/lua) gives everything your code can reach, the [S2 examples](/pages/superstack/examples) give complete projects, and the [credit page](/pages/superstack/credit) gives what costs money.
+- **Order an S2 and its parts.** [Choose an S2 and order it](https://www.siliconwitchery.com/pricing) from DigiKey. Ask your AI app for a parts list too: the [cables, antennas and batteries](/pages/s2-module#cables-antennas-and-batteries) that fit the S2, and each example's sensors, all link to DigiKey, so everything arrives in one order.
+- **Let us build it.** If you'd rather not build it yourself, [book a free call with our engineers](#let-us-build-it-for-you).
+
+Once you have an S2, [Get started](/pages/s2-superstack) takes it from the box to its first line of Lua in about ten minutes. The [Superstack API](/pages/superstack/api) covers everything your own project can reach. For automation and CI, use the [Superstack CLI](/pages/superstack/cli).
 
 ---
 

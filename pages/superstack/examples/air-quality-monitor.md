@@ -29,11 +29,11 @@ An S2 in a workshop, classroom or meeting room can log its air quality and run a
 ## What you need
 
 - An S2 Module paired with a fleet. [Get started](/pages/s2-superstack) pairs one.
-- A [SparkFun Indoor Air Quality Sensor - ENS160 (Qwiic)](https://www.sparkfun.com/sparkfun-indoor-air-quality-sensor-ens160-qwiic.html). The [ENS160 datasheet](https://cdn.sparkfun.com/assets/3/c/7/5/5/SC-001224-DS-7-ENS160-Datasheet.pdf) lists its registers.
-- An [Adafruit Sensirion SHT45 temperature and humidity sensor](https://www.adafruit.com/product/5665). The [SHT4x datasheet](https://cdn-shop.adafruit.com/product-files/5665/5665_Datasheet_SHT4x.pdf) lists its commands.
-- An [Adafruit Power Relay FeatherWing](https://www.adafruit.com/product/3191). Its relay is an Omron G5LE, and the [G5LE datasheet](https://cdn-shop.adafruit.com/product-files/3191/G5LE-14-DC3-Omron-datasheet-10841140.pdf) lists its contact ratings.
-- Two Stemma QT or Qwiic cables.
-- A Stemma QT or Qwiic cable with male header pins on the other end.
+- A [SparkFun Indoor Air Quality Sensor - ENS160 (Qwiic)](https://www.digikey.com/en/products/detail/sparkfun-electronics/20844/17051399). The [ENS160 datasheet](https://cdn.sparkfun.com/assets/3/c/7/5/5/SC-001224-DS-7-ENS160-Datasheet.pdf) lists its registers.
+- An [Adafruit Sensirion SHT45 temperature and humidity sensor](https://www.digikey.com/en/products/detail/adafruit-industries-llc/5665/17831054). The [SHT4x datasheet](https://cdn-shop.adafruit.com/product-files/5665/5665_Datasheet_SHT4x.pdf) lists its commands.
+- An [Adafruit Power Relay FeatherWing](https://www.digikey.com/en/products/detail/adafruit-industries-llc/3191/6193590). Its relay is an Omron G5LE, and the [G5LE datasheet](https://cdn-shop.adafruit.com/product-files/3191/G5LE-14-DC3-Omron-datasheet-10841140.pdf) lists its contact ratings.
+- Two [Stemma QT or Qwiic cables](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4210/10230021).
+- A [Stemma QT or Qwiic cable with male header pins](https://www.digikey.com/en/products/detail/adafruit-industries-llc/4209/10230003) on the other end.
 - A fan and its power supply.
 - A server with a public address that accepts a `POST`.
 
