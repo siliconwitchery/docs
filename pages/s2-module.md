@@ -173,7 +173,7 @@ An update takes several minutes:
 
 The module updates its modem firmware one version at a time, then its own firmware, so a module that is several versions behind repeats these steps. **Keep the module powered** until the network status LED blinks slowly while the module reconnects, and then turns off, or stays on for an unpaired module. Removing power during a download makes the download start again.
 
-A module checks in with Superstack every 15 minutes, and when Superstack asks it to, such as after an upload. A new version of the module's own firmware that can't check in for 50 minutes is removed, and the module returns to the version it had before.
+A module checks in with Superstack as soon as it reaches the network, within seconds whenever Superstack asks it to, such as after an upload, and every 15 minutes when nothing else prompts it. A new version of the module's own firmware that can't check in for 50 minutes is removed, and the module returns to the version it had before.
 
 ## LTE & GNSS connectivity
 

@@ -140,7 +140,7 @@ If the LED keeps blinking for more than a few minutes, move the S2 closer to a w
 1. Log in when your AI app asks. A page titled **Log in to Superstack** opens. Choose **Log in with GitHub** or **Log in with GitLab**, and approve the login.
 1. When your AI app asks, press the pairing button on the S2 once, within 60 seconds. The network status LED blinks fast, then turns off once the S2 is paired. From then on, it flashes briefly whenever the S2 sends or receives data. If the S2 is new, pairing gave your fleet its [starter credit](/pages/superstack/credit).
 
-Your AI app does the rest. It uploads the code, which reaches the S2 at its next check-in, then reads the S2's log to check that it printed `hello world`.
+Your AI app does the rest. It uploads the code, which reaches the S2 within seconds, then reads the S2's log to check that it printed `hello world`.
 
 Your AI app cannot log in or press the pairing button for you. It asks you to confirm in the chat before it does anything that cannot be undone, such as unpairing a device or deleting a fleet.
 
@@ -155,7 +155,7 @@ For the request above, your AI app calls these Superstack tools in order. Supers
 | `log_in` | Logs you in | `You are logged in to Superstack as you@example.com.` |
 | `create_fleet` | Creates the fleet | `Created the fleet My first fleet with id 12.` |
 | `pair_device` | Pairs the S2 once you press its pairing button | `Paired device 350457790012345 with fleet 12.` |
-| `upload_code` | Uploads a `main.lua` that holds `print("hello world")` | `Uploaded the code to device 350457790012345. It picks up the code at its next check-in.` |
+| `upload_code` | Uploads a `main.lua` that holds `print("hello world")` | `Uploaded the code to device 350457790012345. It usually picks up the code within seconds.` |
 | `read_log` | Reads the fleet's log | The log shows `Code started`, `hello world` and `Code ended` |
 
 Your AI app also calls `list_docs` and `read_docs` to read these docs before it writes code. If pairing fails, your AI app shows one of the messages in the table under [CLI step 4](#cli-step-4-pair-the-s2-with-your-fleet), without the `superstack:` prefix.
@@ -288,7 +288,7 @@ The CLI asks you to press the button before it checks the IMEI and the fleet, so
     `superstack dev` uploads `main.lua` to the S2, then prints the S2's log as it arrives. It first prints:
 
     ```
-    Uploaded 1 file to device 350457790012345. It arrives at its next check-in.
+    Uploaded 1 file to device 350457790012345. It arrives, usually within seconds.
     ```
 
 1. After a short wait, the log shows:
