@@ -127,7 +127,7 @@ Commands that delete or hand over something ask `[y/N]` first: `fleet transfer`,
 
 For example, `superstack upload <imei> .` in a folder that holds `main.lua` and `lib/sensors.lua` puts both on the device, and `require("lib/sensors")` loads the second.
 
-The device receives the code at its next check-in, then starts it. Superstack asks the device to check in straight away after an upload, a `device start`, `stop` or `restart`, or a message, so the device usually acts within seconds. A device in [low power mode](/pages/superstack/lua#set-low-power-mode) acts at its regular check-in, up to 15 minutes later.
+The device receives the code within seconds, then starts it, and acts on a `device start`, `stop` or `restart`, or a message, just as quickly. The exception is code that turns on [low power mode](/pages/superstack/lua#set-low-power-mode) or enables GPS, which turns on low power mode too. The device then acts only at its timed check-in, up to 15 minutes later.
 
 The CLI or Superstack refuses the upload with one of these messages:
 
@@ -157,8 +157,8 @@ A fleet upload is refused whole when any part of it fails.
 | `stopped` | The code ended, or `device stop` stopped it |
 | `crashed` | The code raised an error or reset the device. The log shows which |
 | `no code` | No code has been uploaded since the device was paired |
-| `updating` | New code waits for the device's next check-in |
-| `starting`, `stopping`, `restarting` | A `device start`, `stop` or `restart` waits for the device's next check-in |
+| `updating` | The device has not taken the new code yet |
+| `starting`, `stopping`, `restarting` | The device has not acted on a `device start`, `stop` or `restart` yet |
 | `no credit` | New code waits, and the fleet has no [credit](/pages/superstack/credit) to send it |
 | `updating firmware` | The device is installing a [firmware update](/pages/s2-module#automatic-firmware-updates) |
 | `no space` | The code doesn't fit the device's storage. Upload less |
