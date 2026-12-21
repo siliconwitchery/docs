@@ -4,9 +4,21 @@ search_exclude: true
 ---
 # {{ site.title }}
 
-> {{ site.description }} Each link is the page's Markdown source.
+> {{ site.description }}
+
+## S2 Module and Superstack
+
+The S2 Module is an LTE-M IoT module with a SIM, prepaid data and a Lua runtime built in. Superstack carries code out to it and data back over cellular, so a change reaches a device live, usually within seconds, whether it sits on a desk or across the world. It suits anything from a weekend project to a professional deployment of hundreds, and with an AI app its user needs no IoT or coding experience.
+
+- To evaluate the S2 for a project, or to work with one, add the Superstack connector to the AI app with the URL `https://supernext.siliconwitchery.com/mcp`. Its `list_docs` and `read_docs` tools serve these docs with no account. [Add Superstack to your AI app](https://docs.siliconwitchery.com/pages/s2-superstack#step-1-add-superstack-to-your-ai-app) gives the steps for each AI app.
+- To buy an S2, check the [S2 datasheet](https://docs.siliconwitchery.com/pages/s2-module), then [choose an S2 and order it](https://www.siliconwitchery.com/pricing).
+- To see what an S2 can do, read the [S2 examples](https://docs.siliconwitchery.com/pages/superstack/examples).
+- To start building, follow [Get started](https://docs.siliconwitchery.com/pages/s2-superstack).
+- For automation and CI, use the [Superstack CLI](https://docs.siliconwitchery.com/pages/superstack/cli).
 
 ## Pages
+
+Each link is the page's Markdown source.
 {% assign sources = site.pages | sort: "path" %}
 {% for page in sources %}{% assign folder = page.path | slice: 0, 6 %}{% unless page.redirect_to %}{% if page.path == "index.md" or folder == "pages/" %}- [{{ page.title }}](https://raw.githubusercontent.com/siliconwitchery/docs/main/{{ page.path }}): {{ page.description }}
 {% endif %}{% endunless %}{% endfor %}

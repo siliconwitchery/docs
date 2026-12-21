@@ -22,9 +22,9 @@ redirect_from:
 
 This guide takes a new S2 Module from the box to running its first line of Lua over cellular. It takes about ten minutes. You can do it all from an AI app, such as Claude or ChatGPT on your phone or computer, or from the `superstack` CLI on your computer.
 
+[Examples](/pages/superstack/examples){: .btn .btn-purple}
 [Lua reference](/pages/superstack/lua){: .btn .btn-purple}
-[CLI reference](/pages/superstack/cli){: .btn .btn-purple}
-[Examples](/pages/superstack/examples){: .btn}
+[CLI reference](/pages/superstack/cli){: .btn}
 
 ---
 
