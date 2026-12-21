@@ -18,8 +18,9 @@ Active
 
 The S2 is a cellular IoT module built around the Nordic nRF9151, an ARM system in package with LTE Cat-M1 and GNSS. It has SPI, I<sup>2</sup>C, analog and digital IO, and power management with battery charging. Every S2 has a SoftSIM and a data plan built in. It runs Lua code that you upload over cellular with Superstack, so you need no debugger or local toolchain.
 
+[Add Superstack to your AI app](/pages/s2-superstack#step-1-add-superstack-to-your-ai-app){: .btn .btn-purple}
 [Get started](/pages/s2-superstack){: .btn .btn-purple}
-[Lua reference](/pages/superstack/lua){: .btn .btn-purple}
+[Lua reference](/pages/superstack/lua){: .btn}
 [Examples](/pages/superstack/examples){: .btn}
 
 ## Feature summary

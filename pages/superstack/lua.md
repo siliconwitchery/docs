@@ -3,7 +3,7 @@ title: Lua reference
 parent: "S2 & Superstack"
 description: Lua library reference for Superstack IoT devices including the S2 Module
 image: /assets/images/superstack-annotated-masthead.png
-nav_order: 2
+nav_order: 3
 ---
 
 # Superstack Lua reference
