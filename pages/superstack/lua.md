@@ -95,6 +95,7 @@ Every function and constant on this page, in page order. Each links to its full 
 | [`device.sleep_ms()`](#sleep-for-a-short-duration) | Sleep for a short duration |
 | [`device.power.battery.set_charger_cv_cc()`](#configure-the-battery-charger) | Configure the battery charger |
 | [`device.power.battery.get_voltage()`](#get-the-battery-voltage) | Get the battery voltage |
+| [`device.power.battery.get_current()`](#get-the-battery-current) | Get the current into or out of the battery |
 | [`device.power.battery.get_charging_status()`](#get-the-battery-charging-status) | Get the battery charging status |
 | [`device.power.battery.set_cell()`](#set-the-battery-cell) | Set the capacity and voltage curve of the battery cell |
 | [`device.power.battery.get_level()`](#get-the-battery-level) | Get the battery level in percent |
@@ -2586,6 +2587,43 @@ device.power.battery.get_voltage()
 > ```lua
 > local voltage = device.power.battery.get_voltage()
 > print("Battery voltage is "..tostring(voltage).."V")
+> ```
+
+---
+
+#### Get the battery current
+{: .no_toc}
+
+```lua
+device.power.battery.get_current()
+```
+
+{: .note-title }
+
+> Returns
+>
+> - **number** - The current in mA. Positive while the cell charges, negative while it powers the S2, and `0.0` when no current flows
+
+{: .note }
+
+> This is the current at one moment. The radio draws short bursts, so average many readings to estimate how long a battery lasts.
+>
+> While the cell powers the S2, the current reads in steps of about 0.2mA, or about 1.1mA if [`device.power.battery.set_charger_cv_cc()`](#configure-the-battery-charger) set a charge current above 150mA. A smaller current reads as `0.0`. Current that the S2 takes from USB or external power isn't included. The reading means nothing when no battery is connected, which [`device.power.battery.get_charging_status()`](#get-the-battery-charging-status) returns as `"external_power"`.
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> -- Average the battery current over a minute
+> local total = 0
+>
+> for reading = 1, 60 do
+>     total = total + device.power.battery.get_current()
+>     device.sleep(1)
+> end
+>
+> print("Average battery current is "..string.format("%.1f", total / 60).."mA")
 > ```
 
 ---
