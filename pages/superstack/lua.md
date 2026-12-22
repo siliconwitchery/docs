@@ -1887,7 +1887,7 @@ network.low_power_mode(enabled)
 >
 > - The modem uses PSM (Power Saving Mode), so it sleeps between check-ins.
 > - Both [status LEDs](/pages/s2-module#status-leds--button) stay off.
-> - The charging status is checked every 10 seconds, and the [battery level](#get-the-battery-level) is updated every minute, instead of every second.
+> - The [battery level](#get-the-battery-level) is updated every minute, instead of every second.
 >
 > To save the most power, spend the time between measurements in [`device.sleep()`](#sleep-for-a-duration), and turn off sensors on the IO ports with [`device.power.set_vout(0)`](#set-the-io-voltage-for-all-ports).
 
