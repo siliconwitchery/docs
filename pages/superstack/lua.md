@@ -96,6 +96,8 @@ Every function and constant on this page, in page order. Each links to its full 
 | [`device.power.battery.set_charger_cv_cc()`](#configure-the-battery-charger) | Configure the battery charger |
 | [`device.power.battery.get_voltage()`](#get-the-battery-voltage) | Get the battery voltage |
 | [`device.power.battery.get_charging_status()`](#get-the-battery-charging-status) | Get the battery charging status |
+| [`device.power.battery.set_cell()`](#set-the-battery-cell) | Set the capacity and voltage curve of the battery cell |
+| [`device.power.battery.get_level()`](#get-the-battery-level) | Get the battery level in percent |
 | [`device.power.set_vout()`](#set-the-io-voltage-for-all-ports) | Set the IO voltage for all ports |
 | [`require()`](#run-another-code-file) | Run another code file |
 | [`dofile()`](#run-a-code-file-without-keeping-it) | Run a code file without keeping it |
@@ -2614,6 +2616,133 @@ device.power.battery.get_charging_status()
 >     print("Battery not connected. On external power")
 > end
 > ```
+
+---
+
+#### Set the battery cell
+{: .no_toc}
+
+```lua
+device.power.battery.set_cell(capacity, { curve=voltages })
+```
+
+{: .note-title }
+
+> Parameters
+>
+> - `capacity` - **integer** - The capacity printed on the cell in mAh. From `10` to `100000`
+
+{: .note-title }
+
+> Optional parameters
+>
+> - `curve` - **table** - The resting voltage of the cell at 21 levels, from 0% to 100% in steps of 5%. Each must be between `2.3` and `4.45`, and none may be lower than the one before. Defaults to the curve of a 4.2V LiPo cell
+
+{: .note-title }
+
+> Returns
+>
+> - **nil**
+
+{: .note }
+
+> Call this once near the top of your code, before [`device.power.battery.get_level()`](#get-the-battery-level). The S2 then measures the cell every second, and forgets the cell at reboot.
+>
+> Leave out `curve` for a LiPo cell that charges to 4.2V. For any other cell, take the curve from the cell's datasheet or [measure it](#measure-the-voltage-curve-of-a-battery-cell). Never estimate the voltages, because a wrong curve gives a wrong level with no error. A discharge graph in a datasheet is usually measured under load, which reads lower than the resting voltage.
+>
+> A curve that isn't usable raises one of these errors:
+>
+> - `curve must have 21 voltages, from 0% to 100% in steps of 5%`
+> - `curve voltages must be between 2.3 and 4.45`
+> - `curve voltages must not fall as the charge rises`
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> -- A 1000mAh LiPo cell
+> device.power.battery.set_charger_cv_cc(4.2, 500)
+> device.power.battery.set_cell(1000)
+>
+> -- The same cell with its own curve. These voltages are the default curve
+> device.power.battery.set_cell(1000, { curve={
+>     2.701, 3.344, 3.493, 3.544, 3.613, 3.685, 3.735, -- 0% to 30%
+>     3.758, 3.773, 3.780, 3.790, 3.808, 3.830, 3.857, -- 35% to 65%
+>     3.888, 3.925, 3.974, 4.031, 4.080, 4.131, 4.194  -- 70% to 100%
+> } })
+> ```
+
+---
+
+#### Get the battery level
+{: .no_toc}
+
+```lua
+device.power.battery.get_level()
+```
+
+{: .note-title }
+
+> Returns
+>
+> - **integer** - How full the cell is, from `0` to `100` percent
+
+{: .note }
+
+> Calling this before [`device.power.battery.set_cell()`](#set-the-battery-cell) raises the error `call set_cell before get_level`.
+>
+> The level is an estimate from the cell's voltage and the current in and out of it. It is least accurate just after a boot, while the cell is under a heavy load, and in the middle of the charge, where a cell's voltage barely changes. A LiFePO4 cell has the flattest voltage, so its level is the least accurate.
+>
+> A cell charged to less than the last voltage of its curve never reaches 100%. The level means nothing when no battery is connected, which [`device.power.battery.get_charging_status()`](#get-the-battery-charging-status) returns as `"external_power"`.
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> device.power.battery.set_cell(1000)
+>
+> while true do
+>     local level = device.power.battery.get_level()
+>     print("Battery level is "..level.."%")
+>
+>     -- Report less often as the battery runs low
+>     device.sleep(level > 20 and 600 or 3600)
+> end
+> ```
+
+---
+
+#### Measure the voltage curve of a battery cell
+{: .no_toc}
+
+Empty a full cell slowly while the S2 logs its voltage, then work out the curve from the log. One run covers every device that uses the same model of cell.
+
+1. Use a cell with a built-in protection circuit, because the run empties it.
+1. Connect a steady load to the S2, such as a resistor between a VOUT pin and GND. Choose one that empties the cell in about 20 hours, where `hours = capacity in mAh / battery current in mA`. A faster run reads too low.
+1. Charge the cell until [`device.power.battery.get_charging_status()`](#get-the-battery-charging-status) returns `"charged"`.
+1. Upload the code below, then unplug the external power.
+1. Wait until the log stops, then recharge the cell soon.
+
+```lua
+-- Set this to the VOUT that the load needs
+device.power.set_vout(3.3)
+
+while true do
+    if device.power.battery.get_charging_status() == "discharging" then
+        print("cell "..time.get_unix_time().." "..device.power.battery.get_voltage())
+    end
+
+    device.sleep(300)
+end
+```
+
+Each line holds the time in milliseconds and the voltage. The S2 draws a steady power, so its current rises as the voltage falls. Work out the curve in these steps:
+
+1. For each line, divide the time until the next line by the voltage. This is the charge used in that interval.
+1. For each line, `level = 100 * charge used after this line / charge used in the whole run`.
+1. Read the voltage at 0%, 5% and so on to 100%, and pass the 21 voltages as `curve`.
 
 ---
 
