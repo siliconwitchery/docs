@@ -1666,7 +1666,7 @@ network.send_message(content, { imei=imei, expires_in=3600 })
 > Parameters
 >
 > - `content` - **string** - The message, text or binary. At most 4096 bytes
-> - `imei` - **string** or **table** - The 15-digit IMEI of a device in the same fleet, a table of IMEIs, or `"all"` for every device in the fleet except the one that sends the message. Leaving it out raises an error
+> - `imei` - **string** or **table** - The 15-digit IMEI of a device in the same fleet, a table of IMEIs, or `"all"` for every device in the fleet except the one that sends the message and any that already have 100 messages queued. Leaving it out raises an error
 
 {: .note-title }
 
@@ -1678,9 +1678,10 @@ network.send_message(content, { imei=imei, expires_in=3600 })
 
 > Returns
 >
-> - `error` - **string** - `nil` once Superstack has queued the message for every device it names, or the reason it queued the message for none of them:
+> - `error` - **string** - `nil` once Superstack has queued the message, or the reason it did not queue it:
 >     - `"not in fleet"` - An `imei` names a device that is not paired with the same fleet
->     - `"queue full"` - A device already has 100 messages queued
+>     - `"queue full"` - An `imei` names a device that already has 100 messages queued
+>     - `"busy"` - Another message or web request from this device is still waiting for its answer. Send again after it finishes
 >     - `"too many messages"` - The devices in the fleet together sent more than 100 messages at once, or more than 20 a second. Wait before sending again
 >     - `"no credit"` - The fleet has no [credit](/pages/superstack/credit)
 >     - `"no network"` - The message did not reach Superstack, or Superstack did not accept it
@@ -1690,7 +1691,7 @@ network.send_message(content, { imei=imei, expires_in=3600 })
 
 > `nil` means that the message is queued, not that a device has received it. The other devices receive it in the handler they assign with [`network.assign_message_event()`](#assign-an-event-handler-for-messages), and [How a message reaches a device](/pages/superstack/api#how-a-message-reaches-a-device) describes when. No fleet key is needed.
 >
-> The call waits for Superstack's answer. It shares the limit of one waiting request with `network.get()` and the other web requests, and raises an error while one of them waits. About 60 IMEIs fit beside a 4096-byte message. A longer list raises the error `imei names too many devices`.
+> The call waits for Superstack's answer. It shares the limit of one waiting request with `network.get()` and the other web requests. A handler can run while the main code waits for one of them, and a message sent from the handler then returns `"busy"`. Send from the main loop instead, as the [example that answers a message](#assign-an-event-handler-for-messages) does. About 60 IMEIs fit beside a 4096-byte message. A longer list raises the error `imei names too many devices`.
 
 {: .note-title }
 
@@ -1748,15 +1749,31 @@ network.assign_message_event(handler)
 > Example
 >
 > ```lua
-> -- Answer a device that asks for the battery voltage
+> -- Answer each device that asks for the battery voltage
+> local waiting = {}
+>
 > network.assign_message_event(function(content, sender)
 >     if sender and content == "voltage?" then
->         network.send_message(tostring(device.power.battery.get_voltage()), { imei=sender })
+>         waiting[#waiting + 1] = sender
 >     end
 > end)
+>
+> while true do
+>     local imei = table.remove(waiting, 1)
+>
+>     if imei then
+>         local err = network.send_message(tostring(device.power.battery.get_voltage()), { imei=imei })
+>
+>         if err then
+>             print("Answer not sent: " .. err)
+>         end
+>     end
+>
+>     device.sleep(1)
+> end
 > ```
 >
-> Check `sender` before replying. It is `nil` for a message from your application, and a reply to `nil` raises an error. Never answer every message, because two devices that answer each other never stop, and each message spends credit.
+> The handler only notes who asked, and the main loop answers. Check `sender` before replying. It is `nil` for a message from your application, and a reply to `nil` raises an error. Never answer every message, because two devices that answer each other never stop, and each message spends credit.
 
 ---
 
