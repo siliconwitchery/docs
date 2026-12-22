@@ -1886,7 +1886,8 @@ network.low_power_mode(enabled)
 > In low power mode, on battery or external power:
 >
 > - The modem uses PSM (Power Saving Mode), so it sleeps between check-ins.
-> - Both [status LEDs](/pages/s2-module#status-leds--button) stay off.
+> - When the S2 has no coverage, the modem searches often for 5 minutes, then every 15 minutes, and sleeps between searches.
+> - Once the S2 has checked in after starting, the power LED stays off, and the network LED lights only for data and firmware updates. See [status LEDs](/pages/s2-module#status-leds--button).
 > - The [battery level](#get-the-battery-level) is updated every minute, instead of every second.
 >
 > To save the most power, spend the time between measurements in [`device.sleep()`](#sleep-for-a-duration), and turn off sensors on the IO ports with [`device.power.set_vout(0)`](#set-the-io-voltage-for-all-ports).
