@@ -1867,7 +1867,7 @@ network.low_power_mode(enabled)
 
 > Parameters
 >
-> - `enabled` - **boolean** - `true` to enable PSM (Power Saving Mode), `false` to disable it
+> - `enabled` - **boolean** - `true` to turn low power mode on, `false` to turn it off
 
 {: .note-title }
 
@@ -1877,9 +1877,19 @@ network.low_power_mode(enabled)
 
 {: .warning }
 
-> Enabling PSM introduces up to **15 minutes of latency** for code uploads, messages, and starting, stopping or restarting the code, because the S2 receives them only at its check-in every 15 minutes. To return to real-time updates, call `network.low_power_mode(false)` and wait up to 15 minutes for the modem to re-register.
+> Low power mode introduces up to **15 minutes of latency** for code uploads, messages, and starting, stopping or restarting the code, because the S2 receives them only at its check-in every 15 minutes. To return to real-time updates, call `network.low_power_mode(false)` and wait up to 15 minutes for the modem to re-register.
 >
-> PSM stays on after the code ends, crashes or is stopped, until code turns it off or the S2 restarts.
+> Low power mode turns off when the code ends, crashes or is stopped. The S2 always starts with it off.
+
+{: .note }
+
+> In low power mode, on battery or external power:
+>
+> - The modem uses PSM (Power Saving Mode), so it sleeps between check-ins.
+> - Both [status LEDs](/pages/s2-module#status-leds--button) stay off.
+> - The charging status is checked every 10 seconds, and the [battery level](#get-the-battery-level) is updated every minute, instead of every second.
+>
+> To save the most power, spend the time between measurements in [`device.sleep()`](#sleep-for-a-duration), and turn off sensors on the IO ports with [`device.power.set_vout(0)`](#set-the-io-voltage-for-all-ports).
 
 {: .note-title }
 
@@ -1919,9 +1929,9 @@ location.gps.enable{ accuracy="HIGH", power_saving="OFF", tracking_interval=1 }
 
 {: .warning }
 
-> `location.gps.enable()` automatically activates PSM to allow the modem to share hardware with the GPS. This introduces up to **15 minutes of latency** for code uploads, messages, and starting, stopping or restarting the code. To return to real-time updates, call `location.gps.disable()` followed by `network.low_power_mode(false)`, then wait up to 15 minutes.
+> `location.gps.enable()` automatically turns on [low power mode](#set-low-power-mode) to allow the modem to share hardware with the GPS. This introduces up to **15 minutes of latency** for code uploads, messages, and starting, stopping or restarting the code. To return to real-time updates, call `location.gps.disable()` followed by `network.low_power_mode(false)`, then wait up to 15 minutes.
 >
-> GPS and PSM stay on after the code ends, crashes or is stopped, until code turns them off or the S2 restarts.
+> GPS and low power mode turn off when the code ends, crashes or is stopped.
 
 {: .note-title }
 
@@ -1999,7 +2009,7 @@ location.gps.disable()
 
 {: .warning }
 
-> Disabling GPS alone does **not** restore real-time code updates. PSM remains active until `network.low_power_mode(false)` is called. After calling it, wait up to 15 minutes for the modem to re-register before code updates arrive in real time.
+> Disabling GPS alone does **not** restore real-time code updates. Low power mode stays on until `network.low_power_mode(false)` is called or the code ends. After calling it, wait up to 15 minutes for the modem to re-register before code updates arrive in real time.
 
 {: .note-title }
 

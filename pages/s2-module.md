@@ -143,7 +143,7 @@ The status LEDs, meanwhile, indicate the networking and power status of the devi
 
 The table below describes each of the LED states.
 
-Both LEDs on means the module is starting or applying a firmware update. This lasts a moment.
+Both LEDs on means the module is starting or applying a firmware update. This lasts a moment. Both LEDs stay off while the code has [low power mode](/pages/superstack/lua#set-low-power-mode) or GPS on.
 
 | Power LED | Meaning |
 |-----------|---------|
