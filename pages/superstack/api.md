@@ -66,7 +66,7 @@ POST https://supernext.siliconwitchery.com/fleets/{fleet_id}/messages
 
 {: .note-title }
 > Query parameters
-> - `imei` - optional - The 15-digit IMEI of a device paired with the fleet. Repeat it to send the message to several devices. Leave it out to send the message to every device paired with the fleet
+> - `imei` - optional - The 15-digit IMEI of a device paired with the fleet. Repeat it to send the message to several devices. Leave it out to send the message to every device paired with the fleet, except any that already have 100 messages queued
 > - `expires_in` - optional - How many seconds Superstack keeps the message for a device that has not collected it. From `30` to `1209600` (14 days). Defaults to `3600` (1 hour)
 
 {: .note-title }
@@ -77,7 +77,7 @@ POST https://supernext.siliconwitchery.com/fleets/{fleet_id}/messages
 {: .note-title }
 > Response (202 Accepted)
 >
-> The body is empty. Superstack has queued the message for every device the request names, but no device has received it yet. A request without `imei` to a fleet that has credit but no paired devices also gets `202 Accepted`, and queues nothing.
+> The body is empty. Superstack has queued the message for every device the request names, but no device has received it yet. A request without `imei` also gets `202 Accepted` when it skips a device with 100 messages queued, or when the fleet has credit but no paired devices.
 
 Send settings to one device:
 
