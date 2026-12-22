@@ -15,6 +15,8 @@ Your application sends data to S2 Modules with an HTTP `POST` to Superstack. Eac
 
 Lua on the device sends data to your application with an HTTP request, which Superstack makes on the device's behalf. [Receive requests from a device](#receive-requests-from-a-device) describes what your application receives and how it must answer.
 
+Devices in a fleet can also message each other from Lua, with [`network.send_message`](/pages/superstack/lua#send-a-message-to-other-devices). Those messages wait in the same queue and arrive in the same handler as yours.
+
 To manage fleets, devices and code, use the [Superstack CLI](/pages/superstack/cli).
 
 ---
@@ -111,7 +113,7 @@ When Superstack accepts a request, it queues one copy of the message for each de
 
 Superstack then asks each device to collect its messages straight away. A device in [low power mode](/pages/superstack/lua#set-low-power-mode) collects them at its next check-in.
 
-Each device receives its messages in the order your application sent them. Superstack removes a message from the queue when the device confirms that it received it. A message the device does not confirm stays queued, and Superstack tries again at the next check-in.
+Each device receives its messages in the order Superstack queued them. Superstack removes a message from the queue when the device confirms that it received it. A message the device does not confirm stays queued, and Superstack tries again at the next check-in.
 
 The device confirms a message even when nothing receives it in Lua:
 
@@ -121,7 +123,7 @@ The device confirms a message even when nothing receives it in Lua:
 
 If the device's confirmation is lost on the network, Superstack sends the message again, so Lua can receive the same message twice. Write a message that has the same effect when it arrives twice, such as `{"led":true}` rather than `toggle`.
 
-The device has room for one 4096-byte message, or several shorter ones, that Lua has not handled yet. Each message takes 2 bytes more than its length. The device runs one handler at a time, so messages wait on the device while a handler, such as one that makes a web request, is still running. When a message does not fit, the device refuses it. That message and every later one wait in Superstack for a later check-in.
+The device has room for one 4096-byte message, or several shorter ones, that Lua has not handled yet. Each message takes 17 bytes more than its length. The device runs one handler at a time, so messages wait on the device while a handler, such as one that makes a web request, is still running. When a message does not fit, the device refuses it. That message and every later one wait in Superstack for a later check-in.
 
 While the fleet has no [credit](/pages/superstack/credit), Superstack delivers no messages. Messages already queued wait until a top-up or until they expire.
 

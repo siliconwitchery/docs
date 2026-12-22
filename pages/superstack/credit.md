@@ -47,7 +47,7 @@ These spend credit, in both directions:
 
 - **Code uploads.** An upload sends each device the whole bundle, which is every code file, not only the ones that changed. Each save during `superstack dev` therefore spends the bundle's size. A fleet upload sends the bundle to every device in the fleet. An upload of identical files sends nothing.
 - **Logs.** The output of `print()`, and the logs that say code started, ended, stopped or crashed.
-- **Messages to a device**, from your application or from another device's Lua.
+- **Messages to a device**, from your application or from another device's Lua. A message between devices spends credit when it leaves the sender, and again as it reaches each device.
 - **Web requests from Lua.** A request counts its URL, headers and body, and the response counts its status and body, or its error.
 
 Data that the network resends on its own spends nothing, and a device that is offline spends nothing. An upload or a message that fails partway, such as over a weak connection, spends credit for the part that arrived, and each retry spends again.
@@ -68,7 +68,7 @@ A fleet has no credit when its balance is zero or less. Its code keeps running, 
 - Superstack refuses uploads to the fleet. `superstack upload` says that the fleet has no credit.
 - Superstack refuses messages to the fleet with `402 Payment Required`.
 - The S2 discards its logs instead of sending them.
-- A web request from Lua returns the error `no credit` straight away.
+- A web request from Lua, or a message to another device, returns the error `no credit` straight away.
 - Superstack holds the messages already queued for the fleet, and delivers them after a top-up unless they expire first.
 - `superstack device list` shows `no credit` for a device whose code is waiting to be sent.
 

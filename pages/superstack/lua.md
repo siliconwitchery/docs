@@ -72,6 +72,7 @@ Every function and constant on this page, in page order. Each links to its full 
 | [`network.post()`](#send-a-post-put-or-patch-request-to-a-web-service) | Send a POST, PUT or PATCH request to a web service |
 | [`network.put()`](#send-a-post-put-or-patch-request-to-a-web-service) | Send a POST, PUT or PATCH request to a web service |
 | [`network.patch()`](#send-a-post-put-or-patch-request-to-a-web-service) | Send a POST, PUT or PATCH request to a web service |
+| [`network.send_message()`](#send-a-message-to-other-devices) | Send a message to other devices |
 | [`network.assign_message_event()`](#assign-an-event-handler-for-messages) | Assign an event handler for messages |
 | [`network.unassign_message_event()`](#disable-the-message-event-handler) | Disable the message event handler |
 | [`network.connected()`](#check-if-the-network-is-connected) | Check if the network is connected |
@@ -102,6 +103,7 @@ Every function and constant on this page, in page order. Each links to its full 
 | [`time.get_time_date()`](#get-the-current-time-and-date) | Get the current time and date |
 | [`device.HARDWARE_VERSION`](#hardware-version-constant) | Hardware version constant |
 | [`device.FIRMWARE_VERSION`](#firmware-version-constant) | Firmware version constant |
+| [`device.IMEI`](#imei-constant) | IMEI constant |
 | [`json.encode()`](#encode-a-value-as-json) | Encode a value as JSON |
 | [`json.decode()`](#decode-json-text) | Decode JSON text |
 
@@ -1652,6 +1654,59 @@ network.patch(url, body, { headers=nil, callback=nil })
 
 ---
 
+#### Send a message to other devices
+{: .no_toc}
+
+```lua
+network.send_message(content, { imei=imei, expires_in=3600 })
+```
+
+{: .note-title }
+
+> Parameters
+>
+> - `content` - **string** - The message, text or binary. At most 4096 bytes
+> - `imei` - **string** or **table** - The 15-digit IMEI of a device in the same fleet, a table of IMEIs, or `"all"` for every device in the fleet except the one that sends the message. Leaving it out raises an error
+
+{: .note-title }
+
+> Optional parameters
+>
+> - `expires_in` - **integer** - How many seconds Superstack keeps the message for a device that has not collected it. From `30` to `1209600` (14 days)
+
+{: .note-title }
+
+> Returns
+>
+> - `error` - **string** - `nil` once Superstack has queued the message for every device it names, or the reason it queued the message for none of them:
+>     - `"not in fleet"` - An `imei` names a device that is not paired with the same fleet
+>     - `"queue full"` - A device already has 100 messages queued
+>     - `"too many messages"` - The devices in the fleet together sent more than 100 messages at once, or more than 20 a second. Wait before sending again
+>     - `"no credit"` - The fleet has no [credit](/pages/superstack/credit)
+>     - `"no network"` - The message did not reach Superstack, or Superstack did not accept it
+>     - `"timeout"` - The answer did not reach the device. The message may have been queued
+
+{: .note }
+
+> `nil` means that the message is queued, not that a device has received it. The other devices receive it in the handler they assign with [`network.assign_message_event()`](#assign-an-event-handler-for-messages), and [How a message reaches a device](/pages/superstack/api#how-a-message-reaches-a-device) describes when. No fleet key is needed.
+>
+> The call waits for Superstack's answer. It shares the limit of one waiting request with `network.get()` and the other web requests, and raises an error while one of them waits. About 60 IMEIs fit beside a 4096-byte message. A longer list raises the error `imei names too many devices`.
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> -- Tell every other device in the fleet that a gate opened
+> local err = network.send_message(json.encode{ gate="open" }, { imei="all" })
+>
+> if err then
+>     print("Message not sent: " .. err)
+> end
+> ```
+
+---
+
 #### Assign an event handler for messages
 {: .no_toc}
 
@@ -1663,8 +1718,9 @@ network.assign_message_event(handler)
 
 > Parameters
 >
-> - `handler` - **function** - The function to call when a message arrives from your application through Superstack. Called with one argument:
->     - `content` - **string** - The message exactly as your application sent it
+> - `handler` - **function** - The function to call when a message arrives from your application or from another device in the fleet. Called with:
+>     - `content` - **string** - The message exactly as it was sent
+>     - `sender` - **string** - The IMEI of the device that sent the message, or `nil` if your application sent it. Superstack sets it, so the sending code cannot change it
 
 {: .note-title }
 
@@ -1686,6 +1742,21 @@ network.assign_message_event(handler)
 >     device.digital.set_output("B1", json.decode(content).led)
 > end)
 > ```
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> -- Answer a device that asks for the battery voltage
+> network.assign_message_event(function(content, sender)
+>     if sender and content == "voltage?" then
+>         network.send_message(tostring(device.power.battery.get_voltage()), { imei=sender })
+>     end
+> end)
+> ```
+>
+> Check `sender` before replying. It is `nil` for a message from your application, and a reply to `nil` raises an error. Never answer every message, because two devices that answer each other never stop, and each message spends credit.
 
 ---
 
@@ -2757,6 +2828,30 @@ device.FIRMWARE_VERSION
 >
 > ```lua
 > print(device.FIRMWARE_VERSION)
+> ```
+
+---
+
+#### IMEI constant
+{: .no_toc}
+
+```lua
+device.IMEI
+```
+
+{: .note-title }
+
+> Returns
+>
+> - **string** - The device's own 15-digit IMEI
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> -- Tell your server which device a reading came from
+> network.post("https://example.com/api/readings", json.encode{ imei=device.IMEI, temperature=21.5 })
 > ```
 
 ---
