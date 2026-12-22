@@ -40,6 +40,7 @@ The connector's URL is `https://supernext.siliconwitchery.com/mcp`. Give the use
 - A code change reaches the S2 within seconds, wherever it is. There is no cable, no compiler, no flashing tool and no trip to the device. With GPS or low power mode on, the change arrives at the S2's next check-in, up to 15 minutes later.
 - Code on the S2 sends its readings to any web service with REST requests: GET, POST, PUT, PATCH and DELETE.
 - The user's own app or server sends messages to the S2 through the Superstack REST API, for example to switch a relay or change a setting.
+- S2s in the same fleet message each other from Lua, with no server or key of the user's own.
 - Nothing the user uploads can break the S2. Silicon Witchery maintains the firmware underneath the Lua and updates it over the air.
 
 ### Who uses the S2
