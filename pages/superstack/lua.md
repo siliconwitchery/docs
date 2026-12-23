@@ -1114,22 +1114,23 @@ device.pdm.read(samples, { port="PORTA", channel="LEFT", sample_rate=16000, gain
 {: .no_toc}
 
 ```lua
-device.pdm.assign_read_event(samples, handler, { port="PORTA", channel="LEFT", sample_rate=16000, gain=0 })
+device.pdm.assign_read_event(samples, handler, { port="PORTA", channel="LEFT", sample_rate=16000, gain=0, format="pcm" })
 ```
 
 {: .note-title }
 
 > Parameters
 >
-> - `samples` - **integer** - The number of samples from each channel in every block. From `1` to `32767`, or `16383` in stereo
+> - `samples` - **integer** - The number of samples from each channel in every block. From `1` to `32767`, or `16383` in stereo. In ADPCM, 1 more than a multiple of 8, such as `2041`
 > - `handler` - **function** - The function to call with each block. Called with one argument:
->     - `data` - **string** - The block's samples, in the same form that [`device.pdm.read()`](#record-audio-from-a-pdm-microphone) returns
+>     - `data` - **string** - The block's samples. In PCM, they have the same form that [`device.pdm.read()`](#record-audio-from-a-pdm-microphone) returns
 
 {: .note-title }
 
 > Optional parameters
 >
 > - `port`, `clk_pin`, `data_pin`, `channel`, `sample_rate`, and `gain` - The same options as [`device.pdm.read()`](#record-audio-from-a-pdm-microphone)
+> - `format` - **string** - `"pcm"` gives each sample as 2 bytes. `"adpcm"` compresses the audio to about a quarter of that, with a small loss of quality, so it takes less memory and credit to store and send. Defaults to `"pcm"`
 
 {: .note-title }
 
@@ -1140,6 +1141,17 @@ device.pdm.assign_read_event(samples, handler, { port="PORTA", channel="LEFT", s
 {: .note }
 
 > The microphone records without a break until the event is unassigned or the code ends, so each block follows on from the last. The first second of blocks carries the start-up that [`device.pdm.read()`](#record-audio-from-a-pdm-microphone) describes. Only one PDM read event can be assigned at a time. Assigning another replaces it. If the code falls more than three blocks behind, the blocks waiting for it are dropped.
+>
+> ADPCM blocks are IMA ADPCM, in the layout that WAV files use. Each block decodes on its own, so a lost one costs only its own audio. It takes 4 bytes for each channel, then half a byte for each sample after the first. These sizes make a block of 1024 bytes, so 4 blocks fill the 4096-byte body of a [`network.post()`](#send-a-post-put-or-patch-request-to-a-web-service) request:
+>
+> | Channels | `samples` | Audio in each block at 12500 samples per second |
+> | --- | --- | --- |
+> | One | `2041` | 163 ms |
+> | Stereo | `1017` | 81 ms |
+>
+> The [`dsp`](#measure-the-rms-level-of-samples) functions take only PCM, and give wrong results for an ADPCM block.
+>
+> Any other `format` raises `format must be "pcm" or "adpcm"`. In ADPCM, any other number of samples raises `samples must be 1 more than a multiple of 8 in adpcm`.
 
 {: .note-title }
 
@@ -1159,6 +1171,58 @@ device.pdm.assign_read_event(samples, handler, { port="PORTA", channel="LEFT", s
 >
 > -- Later, such as when a button is pressed
 > local audio = table.concat(recent)
+> ```
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> -- Record 5 seconds of speech in ADPCM, then send it 4 blocks at a time
+> device.power.set_vout(3.3)
+>
+> local blocks = {}
+>
+> device.pdm.assign_read_event(2041, function(block)
+>     table.insert(blocks, block)
+>
+>     if #blocks == 32 then
+>         device.pdm.unassign_read_event()
+>     end
+> end, { sample_rate=12500, format="adpcm" })
+>
+> while #blocks < 32 do
+>     device.sleep_ms(10)
+> end
+>
+> for first = 1, 32, 4 do
+>     local audio = table.concat(blocks, "", first, first + 3)
+>     local response, err = network.post("https://example.com/api/audio", audio, {
+>         headers={ ["Content-Type"]="application/octet-stream" }
+>     })
+>
+>     print(err or response.status)
+> end
+> ```
+>
+> This Python function turns the request bodies, joined in order, into a WAV file that most players and audio libraries open:
+>
+> ```python
+> import struct
+>
+>
+> def adpcm_to_wav(audio, sample_rate, block_size=1024, channels=1):
+>     samples = (block_size // channels - 4) * 2 + 1
+>     bytes_per_second = sample_rate * block_size // samples
+>
+>     header = struct.pack(
+>         "<4sI4s4sIHHIIHHHH4sI",
+>         b"RIFF", 40 + len(audio), b"WAVE",
+>         b"fmt ", 20, 17, channels, sample_rate, bytes_per_second, block_size, 4, 2, samples,
+>         b"data", len(audio),
+>     )
+>
+>     return header + audio
 > ```
 
 ---
