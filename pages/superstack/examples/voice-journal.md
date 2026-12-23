@@ -69,12 +69,12 @@ Save this code as `main.lua` and upload it with `superstack dev <imei> main.lua`
 
 device.power.set_vout(3.3)
 
--- 500 samples are 40 ms of audio, and fill one 1000-byte message
-device.pdm.assign_read_event(500, function(block)
+-- 1017 samples are 81 ms of audio, and ADPCM compresses them to one 512-byte message
+device.pdm.assign_read_event(1017, function(block)
     if device.digital.get_input("B0") then
         network.send_stream(block)
     end
-end, { sample_rate = 12500 })
+end, { sample_rate = 12500, format = "adpcm" })
 
 -- device.sleep() hands over events only every 100 ms, which drops blocks
 while true do
@@ -105,7 +105,7 @@ The code prints nothing. It sends audio only while the button is held and the Py
 
     ```python
     import io
-    import wave
+    import struct
     from datetime import datetime
 
     from faster_whisper import WhisperModel
@@ -130,16 +130,15 @@ The code prints nothing. It sends audio only while the button is held and the Py
             except TimeoutError:
                 pass
 
-            recording = io.BytesIO()
+            # A WAV header for ADPCM: 1 channel, 12500 samples a second, 1017 samples in each 512 bytes
+            header = struct.pack(
+                "<4sI4s4sIHHIIHHHH4sI",
+                b"RIFF", 40 + len(audio), b"WAVE",
+                b"fmt ", 20, 17, 1, 12500, 12500 * 512 // 1017, 512, 4, 2, 1017,
+                b"data", len(audio),
+            )
 
-            with wave.open(recording, "wb") as file:
-                file.setnchannels(1)
-                file.setsampwidth(2)
-                file.setframerate(12500)
-                file.writeframes(audio)
-
-            recording.seek(0)
-            segments, _ = model.transcribe(recording)
+            segments, _ = model.transcribe(io.BytesIO(header + audio))
             text = " ".join(segment.text.strip() for segment in segments)
             entry = f"{datetime.now():%Y-%m-%d %H:%M} {text}"
             print(entry)
@@ -163,19 +162,19 @@ The code prints nothing. It sends audio only while the button is held and the Py
     ```
 
 {: .warning }
-> **The stream spends credit until you stop the program.** That costs about €0.05 an hour while nobody speaks. Speech costs about €1.60 a minute, so a 10-second entry costs about €0.27. Press Ctrl-C when you finish. [What a stream costs](/pages/superstack/credit#what-a-stream-costs) explains the price.
+> **The stream spends credit until you stop the program.** That costs about €0.05 an hour while nobody speaks. Speech costs about €0.43 a minute, so a 10-second entry costs about €0.07. Press Ctrl-C when you finish. [What a stream costs](/pages/superstack/credit#what-a-stream-costs) explains the price.
 
 ---
 
 ## How the code works
 
 1. **Power.** [`device.power.set_vout(3.3)`](/pages/superstack/lua#set-the-io-voltage-for-all-ports) raises the port supply from its 1.8V default to 3.3V, for the microphone and the button.
-1. **Record.** [`device.pdm.assign_read_event(500, ...)`](/pages/superstack/lua#assign-an-event-handler-for-microphone-audio) records the microphone without a break, so the start of a sentence isn't lost while the microphone starts up. `12500` is the lowest sample rate the S2 records at, and is enough for speech.
-1. **Check the button.** [`device.digital.get_input("B0")`](/pages/superstack/lua#get-the-digital-value-on-a-pin) pulls B0 low by default. The button connects B0 to 3.3V, so B0 reads `true` while it is held. The handler checks it once per block, every 40 ms.
-1. **Stream.** [`network.send_stream(block)`](/pages/superstack/lua#send-a-message-on-the-stream) sends the block's 1000 bytes as one message. That makes 25 KB a second, close to the 32 KB a second that a stream carries in good signal. When no program is connected, it sends nothing and spends nothing.
+1. **Record.** [`device.pdm.assign_read_event(1017, ...)`](/pages/superstack/lua#assign-an-event-handler-for-microphone-audio) records the microphone without a break, so the start of a sentence isn't lost while the microphone starts up. `12500` is the lowest sample rate the S2 records at, and is enough for speech. `format = "adpcm"` compresses the audio to about a quarter of its size.
+1. **Check the button.** [`device.digital.get_input("B0")`](/pages/superstack/lua#get-the-digital-value-on-a-pin) pulls B0 low by default. The button connects B0 to 3.3V, so B0 reads `true` while it is held. The handler checks it once per block, every 81 ms.
+1. **Stream.** [`network.send_stream(block)`](/pages/superstack/lua#send-a-message-on-the-stream) sends the block's 512 bytes as one message. That makes 6.3 KB a second, well below the 32 KB a second that a stream carries in good signal. When no program is connected, it sends nothing and spends nothing.
 1. **Connect.** `journal.py` opens the [stream](/pages/superstack/api#stream-to-and-from-a-device) and sends the fleet key as its first message. `format=binary` in the address keeps the audio's exact bytes. `max_queue=None` lets the program keep receiving while it turns the last recording into text.
 1. **Find the end.** The program collects messages until none arrives for a second. It needs no message that says the button was released, which could be lost like any other message on a stream.
-1. **Write it down.** The program wraps the audio as a WAV file in memory, and Whisper detects the language and returns the text. For better accuracy, change `"base"` to `"small"`, which is a larger download and takes longer for each entry.
+1. **Write it down.** The program puts a WAV header in front of the audio, and Whisper decodes the ADPCM. It detects the language and returns the text. For better accuracy, change `"base"` to `"small"`, which is a larger download and takes longer for each entry.
 
 ---
 
