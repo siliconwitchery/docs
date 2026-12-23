@@ -11,7 +11,7 @@ nav_order: 3
 
 ---
 
-Superstack devices such as the S2 Module run Lua. You upload your code from your AI app or with the [Superstack CLI](/pages/superstack/cli), and the device runs it. This reference lists every function your code can call to read sensors, drive IO, make web requests and receive messages from your application.
+Superstack devices such as the S2 Module run Lua. You upload your code from your AI app or with the [Superstack CLI](/pages/superstack/cli), and the device runs it. This reference lists every function your code can call to read sensors, drive IO, make web requests, and exchange messages with your application and other devices.
 
 Each function runs C code in the firmware. Lua can't reach the parts of the firmware that check in with Superstack and install updates, so no code you upload can stop the device from receiving new code.
 
@@ -72,6 +72,7 @@ Every function and constant on this page, in page order. Each links to its full 
 | [`network.post()`](#send-a-post-put-or-patch-request-to-a-web-service) | Send a POST, PUT or PATCH request to a web service |
 | [`network.put()`](#send-a-post-put-or-patch-request-to-a-web-service) | Send a POST, PUT or PATCH request to a web service |
 | [`network.patch()`](#send-a-post-put-or-patch-request-to-a-web-service) | Send a POST, PUT or PATCH request to a web service |
+| [`network.send_message()`](#send-a-message-to-your-application) | Send a message to your application |
 | [`network.send_message()`](#send-a-message-to-other-devices) | Send a message to other devices |
 | [`network.assign_message_event()`](#assign-an-event-handler-for-messages) | Assign an event handler for messages |
 | [`network.unassign_message_event()`](#disable-the-message-event-handler) | Disable the message event handler |
@@ -1721,6 +1722,61 @@ network.patch(url, body, { headers=nil, callback=nil })
 
 ---
 
+#### Send a message to your application
+{: .no_toc}
+
+```lua
+network.send_message(content)
+```
+
+{: .note-title }
+
+> Parameters
+>
+> - `content` - **string** - The message, text or binary. At most 4096 bytes
+
+{: .note-title }
+
+> Returns
+>
+> - `error` - **string** - `nil` once the device has taken the message to send, or the reason it did not:
+>     - `"busy"` - Earlier messages still wait to be sent. Wait a few milliseconds and send it again, or drop it
+>     - `"no application"` - An earlier message found no application connected to the fleet
+>     - `"no credit"` - An earlier message found the fleet without [credit](/pages/superstack/credit)
+
+{: .note }
+
+> Every application [connected to the fleet over a WebSocket](/pages/superstack/api#send-and-receive-over-a-websocket) receives the message, with this device's IMEI. The device needs no fleet key, and nothing to open or close.
+>
+> The call returns at once, before the message arrives, so `"no application"` and `"no credit"` are about an earlier message. The message that gets one of them back is not sent either. Superstack never stores a message for an application, so one that finds no application is lost. To reach a web service that is not connected, use [`network.post()`](#send-a-post-put-or-patch-request-to-a-web-service).
+>
+> Messages arrive once and in the order the code sent them. In good signal a device sends about 25 KB a second, and less in weak signal. While the device has no network, messages wait on the device, and the call returns `"busy"` once there is no room for more.
+
+{: .warning }
+
+> **Each message spends credit for its size and its network overhead**, so many small messages cost far more than their content. A 100-byte reading sent once a second costs about €0.86 an hour. Stop sending when the call returns `"no application"`, because a refused message spends credit too. [What live messages cost](/pages/superstack/credit#what-live-messages-cost) has more examples and ways to spend less.
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> -- Send the voltage on D0 every second while an application is connected, and try again each minute otherwise
+> while true do
+>     local err = network.send_message(json.encode{ volts=device.analog.get_input("D0") })
+>
+>     if err == "no application" then
+>         device.sleep(60)
+>     else
+>         device.sleep(1)
+>     end
+> end
+> ```
+>
+> The [telemetry dashboard](/pages/superstack/examples/telemetry-dashboard) example starts and stops without the wait, and [voice notes](/pages/superstack/examples/voice-notes) sends audio.
+
+---
+
 #### Send a message to other devices
 {: .no_toc}
 
@@ -1733,7 +1789,7 @@ network.send_message(content, { imei=imei, expires_in=3600 })
 > Parameters
 >
 > - `content` - **string** - The message, text or binary. At most 4096 bytes
-> - `imei` - **string** or **table** - The 15-digit IMEI of a device in the same fleet, a table of IMEIs, or `"all"` for every device in the fleet except the one that sends the message and any that already have 100 messages queued. Leaving it out raises an error
+> - `imei` - **string** or **table** - The 15-digit IMEI of a device in the same fleet, a table of IMEIs, or `"all"` for every device in the fleet except the one that sends the message and any that already have 100 messages queued. Without it, the message goes [to your application](#send-a-message-to-your-application) instead
 
 {: .note-title }
 

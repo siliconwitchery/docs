@@ -426,7 +426,7 @@ With the CLI:
 
     Superstack answers `202 Accepted` and holds the message until the S2 collects it. The S2 turns on the motor and logs `Motor on`. Send `off` to stop the motor.
 
-Leave out `imei` to send the message to every device in the fleet. A message can be any text or binary, such as JSON. [Send a message](/pages/superstack/api#send-a-message) lists its size limit and how long Superstack keeps it.
+Leave out `imei` to send the message to every device in the fleet. A message can be any text or binary, such as JSON. [Send a message](/pages/superstack/api#send-a-message) lists its size limit and how long Superstack keeps it. For live data in both directions, such as a dashboard, [use a WebSocket](/pages/superstack/api#send-and-receive-over-a-websocket).
 
 ---
 

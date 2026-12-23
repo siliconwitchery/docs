@@ -1,7 +1,7 @@
 ---
 title: Superstack API
 parent: "S2 & Superstack"
-description: API reference for sending messages from your application to S2 Modules, and for answering their requests, through Superstack.
+description: API reference for exchanging messages between your application and S2 Modules, over REST or a WebSocket, and for answering their requests, through Superstack.
 image: /assets/images/superstack-annotated-masthead.png
 nav_order: 4
 ---
@@ -11,9 +11,16 @@ nav_order: 4
 
 ---
 
-Your application sends data to S2 Modules with an HTTP `POST` to Superstack. Each request carries one message, such as a command, a setting or a JSON document. Superstack holds the message until each device collects it, and the Lua on the device receives it through [`network.assign_message_event`](/pages/superstack/lua#assign-an-event-handler-for-messages).
+Your application and your S2 Modules exchange messages through Superstack. A message is any text or bytes, such as a command, a setting, a JSON document or a block of audio. Choose how your application connects:
 
-Lua on the device sends data to your application with an HTTP request, which Superstack makes on the device's behalf. [Receive requests from a device](#receive-requests-from-a-device) describes what your application receives and how it must answer.
+| | `POST` | WebSocket | Web request from Lua |
+| --- | --- | --- | --- |
+| **Direction** | To devices | To and from devices | From a device, with your answer back |
+| **Suits** | A script or server that sends now and then | Dashboards, remote controls, telemetry and audio | A server that stores readings |
+| **Your application needs** | Nothing | Nothing. A static web page works, and so does a computer behind a router | A public address |
+| **When your application is away** | Not affected | Messages from devices are lost | Lua gets an error |
+
+Lua receives a message from either of the first two through [`network.assign_message_event`](/pages/superstack/lua#assign-an-event-handler-for-messages). It sends one to your application with [`network.send_message`](/pages/superstack/lua#send-a-message-to-your-application).
 
 Devices in a fleet can also message each other from Lua, with [`network.send_message`](/pages/superstack/lua#send-a-message-to-other-devices). Those messages wait in the same queue and arrive in the same handler as yours.
 
@@ -31,7 +38,7 @@ To manage fleets, devices and code, use the [Superstack CLI](/pages/superstack/c
 
 ## Create a fleet key
 
-A fleet key lets your application send messages to the devices in one fleet. The owner and any member of the fleet can create one.
+A fleet key lets your application exchange messages with the devices in one fleet. The owner and any member of the fleet can create one.
 
 1. Find the id of your fleet:
 
@@ -45,7 +52,7 @@ A fleet key lets your application send messages to the devices in one fleet. The
     superstack key create <fleet_id> greenhouse-controller
     ```
 
-    The CLI prints the fleet key once. Store it where your application can read it, because anyone who holds it can send messages to every device in the fleet.
+    The CLI prints the fleet key once. Store it where your application can read it, because anyone who holds it can send messages to every device in the fleet, and read the messages they send.
 
 A fleet key starts with `ssf_` and reaches only its own fleet. It works until you revoke it or delete the fleet, even after the member who created it leaves the fleet. The owner and any member can revoke one: find its id with `superstack key list`, then run `superstack key revoke <key_id>`.
 
@@ -77,7 +84,7 @@ POST https://supernext.siliconwitchery.com/fleets/{fleet_id}/messages
 {: .note-title }
 > Response (202 Accepted)
 >
-> The body is empty. Superstack has queued the message for every device the request names, but no device has received it yet. A request without `imei` also gets `202 Accepted` when it skips a device with 100 messages queued, or when the fleet has credit but no paired devices.
+> The body is empty. Superstack has accepted the message for every device the request names, but a device may not have received it yet. A request without `imei` also gets `202 Accepted` when it skips a device with 100 messages queued, or when the fleet has credit but no paired devices.
 
 Send settings to one device:
 
@@ -107,13 +114,98 @@ Use `--data-binary` rather than `--data`, because `--data` removes the newlines 
 
 ---
 
+## Send and receive over a WebSocket
+
+```
+wss://supernext.siliconwitchery.com/fleets/{fleet_id}/messages
+```
+
+One WebSocket reaches every device in the fleet, in both directions. Your application connects out to Superstack, so it needs no public address.
+
+{: .note-title }
+> Query parameters
+> - `format` - optional - How your application receives messages. `text` gives WebSocket text messages, with each byte that is not valid UTF-8 replaced by `�`. `binary` gives binary messages with the exact bytes, such as for audio. Defaults to `text`
+
+{: .note-title }
+> First message
+>
+> Send the fleet key, by itself, within 10 seconds of connecting. A web page can't set a header on a WebSocket, so the key goes here. The fleet key must belong to the fleet in the path.
+
+{: .note-title }
+> Messages to devices
+>
+> Start with the devices the message is for, then a space, then the content:
+> - `359404230000001 on` - One device, by its IMEI
+> - `359404230000001,359404230000002 on` - Several devices, with commas and no spaces between them
+> - `all on` - Every device paired with the fleet, except any that already have 100 messages queued
+>
+> The content is at most 4096 bytes. Lua receives only the content. Send a text or a binary WebSocket message, because Lua receives both as a string.
+
+{: .note-title }
+> Messages from devices
+>
+> Each one is the 15-digit IMEI of the device that sent it, then a space, then the content exactly as Lua sent it. The content always starts at index 16.
+
+This page prints every message from the fleet, and sends one to all of it:
+
+```html
+<script>
+    const socket = new WebSocket("wss://supernext.siliconwitchery.com/fleets/<fleet_id>/messages")
+
+    socket.onopen = () => {
+        socket.send("<fleet_key>")
+        socket.send("all hello")
+    }
+
+    socket.onmessage = (event) => {
+        const imei = event.data.slice(0, 15)
+        const content = event.data.slice(16)
+        console.log(imei, content)
+    }
+
+    socket.onclose = (event) => console.log(event.code, event.reason)
+</script>
+```
+
+The code on each device answers:
+
+```lua
+network.assign_message_event(function(content)
+    print(content)
+    network.send_message("hello from Lua")
+end)
+
+while true do
+    device.sleep(1)
+end
+```
+
+{: .warning }
+> A fleet key reaches every device in the fleet. Never put one in a page that other people can open. Ask for it when the page opens, as the [telemetry dashboard](/pages/superstack/examples/telemetry-dashboard) does.
+
+Keep these in mind:
+
+- **Connecting wakes no device.** A device sends when its code decides to. To start devices that wait, send them a message.
+- **Nothing is stored for your application.** A message that a device sends while no application is connected is lost, and Lua receives `no application`.
+- **Each application receives every message.** Up to 32 can connect to one fleet at once.
+- **Speed.** In good signal, a device sends and receives about 25 KB a second. A slow device does not hold up the others.
+- **Credit.** Messages in both directions count their size and their network overhead. A WebSocket with no messages costs nothing. See [What live messages cost](/pages/superstack/credit#what-live-messages-cost).
+
+Two examples use the WebSocket: the [telemetry dashboard](/pages/superstack/examples/telemetry-dashboard), a web page for a whole fleet, and [voice notes](/pages/superstack/examples/voice-notes), a program that records speech from a device.
+
+---
+
 ## How a message reaches a device
 
-When Superstack accepts a request, it queues one copy of the message for each device the request names. A device paired with the fleet later does not receive it.
+When Superstack accepts a message, from a `POST` or a WebSocket, it takes one copy for each device the message names. A device paired with the fleet later does not receive it.
 
-Superstack then asks each device to collect its messages straight away. A device in [low power mode](/pages/superstack/lua#set-low-power-mode) collects them at its next check-in.
+How soon a device receives it depends on when it last used the network:
 
-Each device receives its messages in the order Superstack queued them. Superstack removes a message from the queue when the device confirms that it received it. A message the device does not confirm stays queued, and Superstack tries again at the next check-in.
+- **In the last 10 seconds.** The message goes straight over, usually in under half a second. A device that keeps sending or receiving stays this fast.
+- **Longer ago.** Superstack queues the message and wakes the device, which takes about 1 to 3 seconds.
+- **In [low power mode](/pages/superstack/lua#set-low-power-mode).** The message stays queued until the device's next check-in, up to 15 minutes later.
+
+Each device receives its messages once, and in the order Superstack accepted them. Superstack removes a message from the queue when the device confirms that it received it. A message the device does not confirm stays queued, and Superstack tries again at the next check-in.
 
 The device confirms a message even when nothing receives it in Lua:
 
@@ -121,7 +213,7 @@ The device confirms a message even when nothing receives it in Lua:
 - If the code has not assigned a handler with `network.assign_message_event`, the device discards the message.
 - If the code ends, stops or restarts before its handler runs, the device discards the message.
 
-If the device's confirmation is lost on the network, Superstack sends the message again, so Lua can receive the same message twice. Write a message that has the same effect when it arrives twice, such as `{"led":true}` rather than `toggle`.
+A device that restarts, such as after a power loss, before it confirms a message can receive that message again. Write a message that has the same effect when it arrives twice, such as `{"led":true}` rather than `toggle`.
 
 The device has room for one 4096-byte message, or several shorter ones, that Lua has not handled yet. Each message takes 17 bytes more than its length. The device runs one handler at a time, so messages wait on the device while a handler, such as one that makes a web request, is still running. When a message does not fit, the device refuses it. That message and every later one wait in Superstack for a later check-in.
 
@@ -157,23 +249,34 @@ The [Lua reference](/pages/superstack/lua#assign-an-event-handler-for-messages) 
 
 ## Message errors
 
-Superstack refuses the whole request when any part of it fails, and queues nothing. The response body is a plain-text sentence that says what went wrong. Superstack checks the fleet key first, so a request without a valid fleet key gets `401 Unauthorized` whatever else is wrong. The exception is an address that has sent 20 invalid fleet keys. Superstack then refuses its requests with `429 Too Many Requests` before checking the key, and allows one more every 10 seconds.
+Superstack refuses the whole message when any part of it fails, and sends it to no device. A `POST` gets the status below, with a plain-text sentence in the body that says what went wrong. A WebSocket closes with a code that is 4000 plus the same status, such as `4402`, and the same sentence as its reason. Connect again once you have fixed the cause. Superstack checks the fleet key first, so a request without a valid fleet key gets `401 Unauthorized` whatever else is wrong. The exception is an address that has sent 20 invalid fleet keys. Superstack then refuses its requests with `429 Too Many Requests` before checking the key, and allows one more every 10 seconds.
 
 | Status | Response body | Cause |
 | --- | --- | --- |
 | `400 Bad Request` | `enter the 15-digit IMEI of each device` | An `imei` is not 15 digits |
 | `400 Bad Request` | `device <imei> is not paired with this fleet` | An `imei` names a device that is not paired with the fleet |
+| `400 Bad Request` | `format is text or binary` | The WebSocket's `format` has another value |
+| `400 Bad Request` | `start each message with the devices it is for, then a space` | A WebSocket message has no space, or nothing before it |
 | `400 Bad Request` | `expires_in is a whole number of seconds from 30 to 1209600 (14 days)` | `expires_in` is out of range or not a whole number |
-| `400 Bad Request` | `the server could not read the message` | The request body could not be read |
-| `401 Unauthorized` | `send a fleet key with the request` | The request has no fleet key |
+| `400 Bad Request` | `the server could not read the message` | The request body of a `POST` could not be read |
+| `401 Unauthorized` | `send a fleet key with the request` | The `POST` has no fleet key |
+| `401 Unauthorized` | `send a fleet key as the first message` | The WebSocket received no message within 10 seconds of connecting |
 | `401 Unauthorized` | `the fleet key is not valid, create a new one` | The fleet key has been revoked, its fleet has been deleted, or it was never valid |
 | `402 Payment Required` | `the fleet has no credit, top it up to send messages` | The fleet has no [credit](/pages/superstack/credit). Top it up, then send the message again |
 | `403 Forbidden` | `the fleet key belongs to another fleet` | The fleet key is for another fleet than the one in the path |
 | `404 Not Found` | `no such fleet` | The fleet id in the path is not a whole number above 0 |
 | `413 Content Too Large` | `the message can be at most 4096 bytes` | The message is longer than 4096 bytes |
 | `429 Too Many Requests` | `device <imei> already has 100 queued messages, try again after it receives some` | A device the request names already has 100 messages queued |
-| `429 Too Many Requests` | `too many requests, try again in <seconds>s` | The fleet sent more than 100 requests at once, or more than 20 a second, across all of its fleet keys. Wait the number of seconds in the `Retry-After` header, then send again. Only this refusal has a `Retry-After` header |
+| `429 Too Many Requests` | `the fleet already has 32 applications connected` | Close one of the other WebSockets first |
+| `429 Too Many Requests` | `too many requests, try again in <seconds>s` | The fleet sent more than 100 requests at once, or more than 20 a second, across all of its fleet keys. Wait the number of seconds in the `Retry-After` header, then send again. Only this refusal has a `Retry-After` header. It does not apply to messages on a WebSocket |
 | `503 Service Unavailable` | `the server could not check the fleet key` or `the server could not queue the message` | Superstack could not reach its database. Try again |
+
+Superstack checks a connected WebSocket every 10 seconds, and closes it when the fleet key is revoked or the fleet runs out of credit. A WebSocket also closes with one of these codes:
+
+| Code | Reason | Cause |
+| --- | --- | --- |
+| `1008` | `the application stopped answering` or `the application stopped reading` | The network failed, or your application froze |
+| `1006` | None | The connection was lost, or Superstack restarted. Connect again |
 
 ---
 

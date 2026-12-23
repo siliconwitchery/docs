@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 6" width="13mm" height="6mm">
+<defs>
+<linearGradient id="lens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0665c"/><stop offset="0.5" stop-color="#d2382f"/><stop offset="1" stop-color="#93211b"/></linearGradient>
+</defs>
+<path d="M8.5 1.73 H13 M8.5 4.27 H13" stroke="#b9b7bf" stroke-width="0.5"/>
+<path d="M2.7 0.5 H7.7 V5.5 H2.7 A2.5 2.5 0 0 1 2.7 0.5 Z" fill="url(#lens)"/>
+<rect x="7.7" y="0.1" width="1" height="5.8" fill="#a82a22"/>
+<path d="M2.6 1.2 H7.2" stroke="#ffb3ac" stroke-width="0.4" stroke-linecap="round"/>
+</svg>

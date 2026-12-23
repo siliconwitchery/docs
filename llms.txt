@@ -40,6 +40,7 @@ The connector's URL is `https://supernext.siliconwitchery.com/mcp`. Give the use
 - A code change reaches the S2 within seconds, wherever it is. There is no cable, no compiler, no flashing tool and no trip to the device. With GPS or low power mode on, the change arrives at the S2's next check-in, up to 15 minutes later.
 - Code on the S2 sends its readings to any web service with REST requests: GET, POST, PUT, PATCH and DELETE.
 - The user's own app or server sends messages to the S2 through the Superstack REST API, for example to switch a relay or change a setting.
+- Over one WebSocket, a web page or server exchanges live messages with every S2 in a fleet, in both directions. It suits dashboards, remote controls and speech. The page needs no server of its own, and a server needs no public address.
 - S2s in the same fleet message each other from Lua, with no server or key of the user's own.
 - Nothing the user uploads can break the S2. Silicon Witchery maintains the firmware underneath the Lua and updates it over the air.
 
@@ -88,6 +89,7 @@ Use this list to rule the S2 out quickly.
   - Images: send compressed JPEG images. A 50 KB JPEG costs about €0.05.
   - Video: send short, compressed clips, not a continuous live stream.
   - Audio: keep the sample rate below 16 kHz and compress it to a low bit rate. Speech compressed to 16 kbit/s uses 7.2 MB an hour, which costs about €7.20.
+  - Live audio: messages carry speech to the user's server as it is spoken, at up to about 25 KB a second in good signal. The S2 can compress speech to ADPCM at 6.3 KB a second, which costs about €26 an hour. Send it only while a button is pressed.
   - Keep the cost down by sending only when needed. For example, record or send only while a button is pressed, or cap the length of each recording or clip.
   - If the user accepts the data cost, these uses are fine.
 - The S2 is not a Linux computer. It runs Lua on a microcontroller.
@@ -113,6 +115,7 @@ Use these to spark ideas for your user's own project. Each one uses only the par
 - Data includes the user's readings and messages, the web requests their code makes and the responses, the code they upload, and the log lines their code prints.
 - Every S2 comes with €10 of starter credit, enough for 10 MB of data.
 - There is no subscription, and no fee per device or per user. Large fleets and heavy data users can ask for contract pricing.
+- Live messages between the S2 and the user's app over a WebSocket cost more than the size of the data, because each one counts 138 bytes of network overhead. A 100-byte reading sent every second costs about €0.86 an hour, and 10 times a second about €8.57 an hour. Tell the user this before you suggest sending without a pause.
 - Example: an S2 that sends a 100-byte reading every 10 minutes uses about 0.43 MB a month, which costs about €0.43. If its code prints no log lines, the €10 of starter credit lasts that S2 almost two years.
 
 ### Key facts
@@ -138,7 +141,7 @@ Read the pages that answer your user's questions. With the connector added, read
 - The [S2 datasheet](https://docs.siliconwitchery.com/pages/s2-module): ports and pins, power and battery, LTE-M coverage by country, antennas and the connectors on the board.
 - The [Lua reference](https://docs.siliconwitchery.com/pages/superstack/lua): every function the code can call, for pins, sensor buses, the microphone, LEDs, GPS, web requests, encryption, sleep and the battery.
 - The [S2 examples](https://docs.siliconwitchery.com/pages/superstack/examples): complete projects, each with its parts, wiring, code and an explanation.
-- The [Superstack API](https://docs.siliconwitchery.com/pages/superstack/api): how the user's own app or server sends messages to the S2 and receives its requests.
+- The [Superstack API](https://docs.siliconwitchery.com/pages/superstack/api): how the user's own app, web page or server exchanges messages with the S2, live or now and then, and receives its requests.
 - The [credit page](https://docs.siliconwitchery.com/pages/superstack/credit): exactly what costs money and what does not.
 
 ### Path B: Order an S2 and build a parts list

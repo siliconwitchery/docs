@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 17 22" width="17mm" height="22mm">
+<defs>
+<linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9c7cf"/><stop offset="1" stop-color="#85838c"/></linearGradient>
+<linearGradient id="shaft" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2f0f5"/><stop offset="1" stop-color="#9c9aa3"/></linearGradient>
+</defs>
+<path d="M2 12 H15 V17.2 H2 Z" fill="#7a4b2a"/>
+<path d="M2.7 16.5 H4.3 V21.5 H2.7 Z M7.7 16.5 H9.3 V21.5 H7.7 Z M12.7 16.5 H14.3 V21.5 H12.7 Z" fill="#d6d4db"/>
+<circle cx="3.5" cy="20.4" r="0.45" fill="#5c5a63"/><circle cx="8.5" cy="20.4" r="0.45" fill="#5c5a63"/><circle cx="13.5" cy="20.4" r="0.45" fill="#5c5a63"/>
+<circle cx="8.5" cy="8.5" r="8.4" fill="url(#body)" stroke="#6a6871" stroke-width="0.15"/>
+<circle cx="8.5" cy="8.5" r="3.6" fill="#8f8d96" stroke="#6a6871" stroke-width="0.15"/>
+<circle cx="8.5" cy="8.5" r="3" fill="url(#shaft)" stroke="#6a6871" stroke-width="0.12"/>
+<path d="M8.5 5.7 V8.5" stroke="#5c5a63" stroke-width="0.5"/>
+</svg>

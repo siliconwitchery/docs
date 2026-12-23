@@ -1,0 +1,54 @@
+<figure class="diagram">
+<svg viewBox="0 0 880 320" role="img" aria-labelledby="s2-examples-telemetry-dashboard-wiring-title">
+    <title id="s2-examples-telemetry-dashboard-wiring-title">{{ include.title | xml_escape }}</title>
+
+    <image class="hardware" href="/assets/images/s2-module-front.webp" x="301.5" y="20" width="277" height="280" />
+    <g class="hardware">
+        <image href="/assets/images/bourns-pdb181-potentiometer-front.svg" x="699.18" y="170.94" width="91.63" height="118.58" transform="rotate(90 745 216.75)" />
+    </g>
+    <g class="hardware">
+        <image href="/assets/images/liteon-ltl-307ee-side.svg" x="100.00" y="141.56" width="70.07" height="32.34" />
+        <image href="/assets/images/stackpole-cf14jt330r-side.svg" x="170.07" y="158.10" width="53.90" height="12.94" />
+    </g>
+
+    <g class="cable">
+        <path class="cable-wire black" d="M284.30 150.88 L168.07 150.88" />
+        <path class="cable-shine" d="M284.30 150.88 L168.07 150.88" />
+        <path class="cable-wire red" d="M284.30 156.29 L262.00 156.29" />
+        <path class="cable-shine" d="M284.30 156.29 L262.00 156.29" />
+        <path class="cable-wire blue" d="M284.30 161.71 L268.00 161.71" />
+        <path class="cable-shine" d="M284.30 161.71 L268.00 161.71" />
+        <path class="cable-wire yellow" d="M284.30 167.12 C272.00 167.12 268.00 164.57 256.00 164.57 L221.97 164.57" />
+        <path class="cable-shine" d="M284.30 167.12 C272.00 167.12 268.00 164.57 256.00 164.57 L221.97 164.57" />
+        <rect class="plug" x="284.3" y="145.53" width="16.2" height="26.95" />
+    </g>
+    <g class="cable">
+        <path class="cable-wire black" d="M594.70 232.92 C628.00 232.92 628.00 243.70 680.86 243.70" />
+        <path class="cable-shine" d="M594.70 232.92 C628.00 232.92 628.00 243.70 680.86 243.70" />
+        <path class="cable-wire red" d="M594.70 227.53 C628.00 227.53 628.00 189.80 680.86 189.80" />
+        <path class="cable-shine" d="M594.70 227.53 C628.00 227.53 628.00 189.80 680.86 189.80" />
+        <path class="cable-wire blue" d="M594.70 222.14 C628.00 222.14 628.00 216.75 680.86 216.75" />
+        <path class="cable-shine" d="M594.70 222.14 C628.00 222.14 628.00 216.75 680.86 216.75" />
+        <rect class="plug" x="578.5" y="195.19" width="16.2" height="43.12" />
+    </g>
+
+    <rect class="chip" x="66" y="190" width="154.4" height="26" />
+    <text class="chip-text" x="76" y="203">LED and resistor</text>
+    <rect class="chip" x="584" y="250" width="95.6" height="26" />
+    <text class="chip-text" x="594" y="263">JST leads</text>
+    <rect class="chip" x="684" y="278" width="129.2" height="26" />
+    <text class="chip-text" x="694" y="291">Potentiometer</text>
+    <rect class="chip" x="170" y="228" width="120.8" height="44" />
+    <text class="chip-text" x="180" y="241">Stemma QT to</text>
+    <text class="chip-text" x="180" y="259">male headers</text>
+
+    <path class="leader" d="M320 148 L253.5 104" />
+    <path class="leader" d="M565 200 L626.5 150" />
+    <circle class="point" cx="320" cy="148" r="4" />
+    <circle class="point" cx="565" cy="200" r="4" />
+    <rect class="chip" x="191.5" y="91" width="62" height="26" />
+    <text class="chip-text" x="201.5" y="104">PORTB</text>
+    <rect class="chip" x="626.5" y="137" width="62" height="26" />
+    <text class="chip-text" x="636.5" y="150">PORTD</text>
+</svg>
+</figure>
