@@ -82,10 +82,11 @@ Sending without a pause adds up quickly. These are the costs of the messages fro
 | 100 bytes every second | €0.61 | €14.60 |
 | 100 bytes, 10 times a second | €6.08 | €146 |
 | The same readings, 10 in each 1000-byte message | €3.85 | €92 |
-| Speech at 25 KB a second, in 1000-byte messages | €96 | €2,309 |
+| Speech in ADPCM at 6.3 KB a second, in 1024-byte messages | €24 | €578 |
+| Uncompressed speech at 25 KB a second, in 1000-byte messages | €96 | €2,309 |
 | As much as the radio carries, 32 KB a second | €118 | €2,831 |
 
-The €10 of starter credit lasts about 8 days on a stream that sends nothing, and about 6 minutes on speech at 25 KB a second.
+The €10 of starter credit lasts about 8 days on a stream that sends nothing, about 25 minutes on speech in ADPCM, and about 6 minutes on uncompressed speech.
 
 To spend less:
 
@@ -93,7 +94,7 @@ To spend less:
 - Send only as often as someone can use the data. A number on a dashboard rarely needs more than one update a second.
 - Put several readings in one message.
 - Send only when a value changes, or while a button is pressed.
-- Compress audio on a separate chip before the device sends it.
+- Record audio in [ADPCM](/pages/superstack/lua#assign-an-event-handler-for-microphone-audio), which takes a quarter of the data. A separate chip can compress it further.
 - Use [`network.post()`](/pages/superstack/lua#send-a-post-put-or-patch-request-to-a-web-service) for readings that nobody watches live. It spends nothing between requests.
 
 Several applications can watch the same device for the cost of one, because Superstack makes the copies. A message to the device that is lost on the way still spends credit.
