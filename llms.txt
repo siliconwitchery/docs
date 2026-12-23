@@ -88,6 +88,7 @@ Use this list to rule the S2 out quickly.
   - Images: send compressed JPEG images. A 50 KB JPEG costs about €0.05.
   - Video: send short, compressed clips, not a continuous live stream.
   - Audio: keep the sample rate below 16 kHz and compress it to a low bit rate. Speech compressed to 16 kbit/s uses 7.2 MB an hour, which costs about €7.20.
+  - Live audio: a stream carries speech to the user's server as it is spoken, up to 32 KB a second. Uncompressed speech at 16 KB a second costs about €62 an hour, so stream only while a button is pressed.
   - Keep the cost down by sending only when needed. For example, record or send only while a button is pressed, or cap the length of each recording or clip.
   - If the user accepts the data cost, these uses are fine.
 - The S2 is not a Linux computer. It runs Lua on a microcontroller.
@@ -113,6 +114,7 @@ Use these to spark ideas for your user's own project. Each one uses only the par
 - Data includes the user's readings and messages, the web requests their code makes and the responses, the code they upload, and the log lines their code prints.
 - Every S2 comes with €10 of starter credit, enough for 10 MB of data.
 - There is no subscription, and no fee per device or per user. Large fleets and heavy data users can ask for contract pricing.
+- Live streams cost more than the size of the data. An open stream costs about €0.05 an hour with nothing sent, and each message counts 69 bytes more than its size. A 100-byte reading sent every second costs about €0.61 an hour, and 10 times a second about €6.08 an hour. Tell the user this before you suggest a stream that stays open.
 - Example: an S2 that sends a 100-byte reading every 10 minutes uses about 0.43 MB a month, which costs about €0.43. If its code prints no log lines, the €10 of starter credit lasts that S2 almost two years.
 
 ### Key facts
@@ -138,7 +140,7 @@ Read the pages that answer your user's questions. With the connector added, read
 - The [S2 datasheet](https://docs.siliconwitchery.com/pages/s2-module): ports and pins, power and battery, LTE-M coverage by country, antennas and the connectors on the board.
 - The [Lua reference](https://docs.siliconwitchery.com/pages/superstack/lua): every function the code can call, for pins, sensor buses, the microphone, LEDs, GPS, web requests, encryption, sleep and the battery.
 - The [S2 examples](https://docs.siliconwitchery.com/pages/superstack/examples): complete projects, each with its parts, wiring, code and an explanation.
-- The [Superstack API](https://docs.siliconwitchery.com/pages/superstack/api): how the user's own app or server sends messages to the S2 and receives its requests.
+- The [Superstack API](https://docs.siliconwitchery.com/pages/superstack/api): how the user's own app, web page or server sends messages to the S2, streams live data to and from it, and receives its requests.
 - The [credit page](https://docs.siliconwitchery.com/pages/superstack/credit): exactly what costs money and what does not.
 
 ### Path B: Order an S2 and build a parts list

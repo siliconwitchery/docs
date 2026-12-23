@@ -31,7 +31,7 @@ Every S2 Module has a SIM and a data plan built in. You pay for the data that yo
 | Data | €1 per MB, where 1 MB is 1,000,000 bytes |
 | Top-up | From €1 to €1,000 at a time, before tax |
 
-The price covers the network overhead around your data. Superstack counts only your data and a few bytes that label it, such as the field names around each log, so you can estimate the cost from the size of your own data:
+The price covers the network overhead around your data, except on a [stream](#what-a-stream-costs). Superstack counts only your data and a few bytes that label it, such as the field names around each log, so you can estimate the cost from the size of your own data:
 
 ```
 cost per day = bytes per day / 1,000,000 × €1
@@ -49,6 +49,7 @@ These spend credit, in both directions:
 - **Logs.** The output of `print()`, and the logs that say code started, ended, stopped or crashed.
 - **Messages to a device**, from your application or from another device's Lua. A message between devices spends credit when it leaves the sender, and again as it reaches each device.
 - **Web requests from Lua.** A request counts its URL, headers and body, and the response counts its status and body, or its error.
+- **Streams.** An open stream spends credit even when nothing is sent, and each message counts 69 bytes more than its size. See [what a stream costs](#what-a-stream-costs).
 
 Data that the network resends on its own spends nothing, and a device that is offline spends nothing. An upload or a message that fails partway, such as over a weak connection, spends credit for the part that arrived, and each retry spends again.
 
@@ -61,12 +62,51 @@ These are free:
 
 ---
 
+## What a stream costs
+
+A [stream](/pages/superstack/api#stream-to-and-from-a-device) can send many small messages a second, so its network overhead can be larger than the data itself. Superstack therefore counts that overhead:
+
+- **While the stream is open**, about 145 bytes every 10 seconds keep it open, whether or not anything is sent. That is about €0.05 an hour, or €1.25 a day, for each device.
+- **Each message**, in either direction, counts its size plus 69 bytes.
+
+```
+cost per hour = €0.05 + messages per hour × (bytes per message + 69) / 1,000,000 × €1
+```
+
+Sending without a pause adds up quickly. These are the costs of the messages from one device, on top of the €0.05 an hour:
+
+| What the device sends | An hour | A day without a break |
+| --- | --- | --- |
+| Nothing | €0 | €0 |
+| 100 bytes every 10 seconds | €0.06 | €1.46 |
+| 100 bytes every second | €0.61 | €14.60 |
+| 100 bytes, 10 times a second | €6.08 | €146 |
+| The same readings, 10 in each 1000-byte message | €3.85 | €92 |
+| Speech at 16 KB a second, in 1000-byte messages | €62 | €1,478 |
+| As much as the radio carries, 32 KB a second | €118 | €2,831 |
+
+The €10 of starter credit lasts about 8 days on a stream that sends nothing, and about 10 minutes on speech at 16 KB a second.
+
+To spend less:
+
+- Open the stream only while someone uses it. A page in a forgotten browser tab, or a server that never disconnects, spends credit day and night. The [example page](/pages/superstack/api#example-a-live-web-page) closes the stream while its tab is hidden.
+- Send only as often as someone can use the data. A number on a dashboard rarely needs more than one update a second.
+- Put several readings in one message.
+- Send only when a value changes, or while a button is pressed.
+- Compress audio on a separate chip before the device sends it.
+- Use [`network.post()`](/pages/superstack/lua#send-a-post-put-or-patch-request-to-a-web-service) for readings that nobody watches live. It spends nothing between requests.
+
+Several applications can watch the same device for the cost of one, because Superstack makes the copies. A message to the device that is lost on the way still spends credit.
+
+---
+
 ## When a fleet runs out of credit
 
 A fleet has no credit when its balance is zero or less. Its code keeps running, but no data that spends credit leaves the S2 or Superstack:
 
 - Superstack refuses uploads to the fleet. `superstack upload` says that the fleet has no credit.
 - Superstack refuses messages to the fleet with `402 Payment Required`.
+- Superstack closes the fleet's streams with the code `4402`, and refuses new ones.
 - The S2 discards its logs instead of sending them.
 - A web request from Lua, or a message to another device, returns the error `no credit` straight away.
 - Superstack holds the messages already queued for the fleet, and delivers them after a top-up unless they expire first.

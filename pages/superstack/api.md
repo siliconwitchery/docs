@@ -1,7 +1,7 @@
 ---
 title: Superstack API
 parent: "S2 & Superstack"
-description: API reference for sending messages from your application to S2 Modules, and for answering their requests, through Superstack.
+description: API reference for sending messages to S2 Modules, streaming live data to and from them, and answering their requests, through Superstack.
 image: /assets/images/superstack-annotated-masthead.png
 nav_order: 4
 ---
@@ -14,6 +14,8 @@ nav_order: 4
 Your application sends data to S2 Modules with an HTTP `POST` to Superstack. Each request carries one message, such as a command, a setting or a JSON document. Superstack holds the message until each device collects it, and the Lua on the device receives it through [`network.assign_message_event`](/pages/superstack/lua#assign-an-event-handler-for-messages).
 
 Lua on the device sends data to your application with an HTTP request, which Superstack makes on the device's behalf. [Receive requests from a device](#receive-requests-from-a-device) describes what your application receives and how it must answer.
+
+For live data, such as a dashboard, a remote control or speech, your application opens a stream to a device over a WebSocket. Data then flows in both directions with no queue. [Stream to and from a device](#stream-to-and-from-a-device) describes it.
 
 Devices in a fleet can also message each other from Lua, with [`network.send_message`](/pages/superstack/lua#send-a-message-to-other-devices). Those messages wait in the same queue and arrive in the same handler as yours.
 
@@ -31,7 +33,7 @@ To manage fleets, devices and code, use the [Superstack CLI](/pages/superstack/c
 
 ## Create a fleet key
 
-A fleet key lets your application send messages to the devices in one fleet. The owner and any member of the fleet can create one.
+A fleet key lets your application send messages to the devices in one fleet, and open streams to them. The owner and any member of the fleet can create one.
 
 1. Find the id of your fleet:
 
@@ -45,7 +47,7 @@ A fleet key lets your application send messages to the devices in one fleet. The
     superstack key create <fleet_id> greenhouse-controller
     ```
 
-    The CLI prints the fleet key once. Store it where your application can read it, because anyone who holds it can send messages to every device in the fleet.
+    The CLI prints the fleet key once. Store it where your application can read it, because anyone who holds it can send messages to every device in the fleet, and stream from them.
 
 A fleet key starts with `ssf_` and reaches only its own fleet. It works until you revoke it or delete the fleet, even after the member who created it leaves the fleet. The owner and any member can revoke one: find its id with `superstack key list`, then run `superstack key revoke <key_id>`.
 
@@ -102,6 +104,8 @@ curl -X POST "https://supernext.siliconwitchery.com/fleets/<fleet_id>/messages" 
     -H "Authorization: Bearer <fleet_key>" \
     --data-binary @settings.json
 ```
+
+A web page on any site can send this request with `fetch`, and read the answer.
 
 Use `--data-binary` rather than `--data`, because `--data` removes the newlines from a file.
 
@@ -174,6 +178,180 @@ Superstack refuses the whole request when any part of it fails, and queues nothi
 | `429 Too Many Requests` | `device <imei> already has 100 queued messages, try again after it receives some` | A device the request names already has 100 messages queued |
 | `429 Too Many Requests` | `too many requests, try again in <seconds>s` | The fleet sent more than 100 requests at once, or more than 20 a second, across all of its fleet keys. Wait the number of seconds in the `Retry-After` header, then send again. Only this refusal has a `Retry-After` header |
 | `503 Service Unavailable` | `the server could not check the fleet key` or `the server could not queue the message` | Superstack could not reach its database. Try again |
+
+---
+
+## Stream to and from a device
+
+A stream carries live data between your application and one device, in both directions. Your application opens it over a WebSocket, so a web page needs no server of its own. Choose between a stream and the other ways to move data:
+
+| | Stream | Message or web request |
+| --- | --- | --- |
+| **Suits** | Live dashboards, remote controls, telemetry and speech | Commands, settings, and readings you keep |
+| **Speed** | About a tenth of a second each way once open | A few seconds |
+| **Can data be lost?** | Yes. Nothing is stored or sent again | A message is stored until the device confirms it. A web request reports an error |
+| **Longest message** | 1024 bytes | 4096 bytes |
+| **Spends credit** | For as long as it is open, and for each message | For each message or request |
+
+{: .warning }
+> **An open stream spends credit until it closes, even when nothing is sent.** That costs about €0.05 an hour, or €1.25 a day, for each device. Data costs more: a 100-byte reading sent 10 times a second costs about €6.08 an hour, or €146 a day. A page left open in a forgotten browser tab keeps spending. Close the stream when nobody is watching, as the [example page](#example-a-live-web-page) does, and read [what a stream costs](/pages/superstack/credit#what-a-stream-costs) before you choose how often to send.
+
+### Open a stream
+
+```
+wss://supernext.siliconwitchery.com/fleets/{fleet_id}/devices/{imei}/stream
+```
+
+{: .note-title }
+> Query parameters
+> - `format` - optional - How your application receives the device's messages. `text` gives WebSocket text messages, with each byte that is not valid UTF-8 replaced by `�`. `binary` gives binary messages with the exact bytes, such as for audio. Defaults to `text`
+
+{: .note-title }
+> First message
+>
+> Send the fleet key, by itself, as the first message, within 10 seconds of connecting. The fleet key must belong to the fleet in the path, and the device must be paired with that fleet.
+
+After the fleet key, every message in either direction is exactly the bytes that the other side sent. Your application can send text or binary messages, and Lua receives both as a string.
+
+Superstack then wakes the device. The first message usually arrives 1 to 5 seconds later, or within a second if the device closed a stream in the last 10 seconds. A device in [low power mode](/pages/superstack/lua#set-low-power-mode) can take up to 15 minutes. The stream works only while the code on the device is running and uses the [stream functions](/pages/superstack/lua#check-if-a-stream-is-open).
+
+Superstack does not say when the device has joined. A message your application sends before then is lost, so wait until the device has sent its first message.
+
+### Example: a live web page
+
+This page shows a voltage from the device and switches an LED. Save it as a file and open it in a browser. It needs no server. It asks for the fleet key once, and the browser remembers it.
+
+```html
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Live voltage</title>
+
+<p>D0 is at <output id="volts">?</output> V</p>
+<button id="on">LED on</button>
+<button id="off">LED off</button>
+<p id="state"></p>
+
+<script>
+    const address = "wss://supernext.siliconwitchery.com/fleets/<fleet_id>/devices/<imei>/stream"
+    const state = document.getElementById("state")
+    let stream
+
+    function connect() {
+        stream?.close()
+        localStorage.fleetKey ||= prompt("Fleet key") || ""
+        state.textContent = "Waiting for the device"
+
+        const opened = new WebSocket(address)
+        stream = opened
+        opened.onopen = () => opened.send(localStorage.fleetKey)
+
+        opened.onmessage = (event) => {
+            state.textContent = "Live"
+            document.getElementById("volts").textContent = JSON.parse(event.data).volts.toFixed(3)
+        }
+
+        opened.onclose = (event) => {
+            if (opened !== stream) return
+            state.textContent = event.reason || "Disconnected"
+            if (event.code === 4401) localStorage.removeItem("fleetKey")
+
+            // A code from 4400 needs a fix first, so only a lost connection opens again
+            if (event.code < 4400) setTimeout(connectIfVisible, 2000)
+        }
+    }
+
+    // An open stream spends credit, so it stays closed while nobody looks at the page
+    function connectIfVisible() {
+        if (!document.hidden) connect()
+    }
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) stream?.close()
+        else connect()
+    })
+
+    document.getElementById("on").onclick = () => stream.send("on")
+    document.getElementById("off").onclick = () => stream.send("off")
+    connectIfVisible()
+</script>
+```
+
+The code on the device sends a reading each second while someone is watching:
+
+```lua
+network.assign_stream_event(function(content)
+    device.digital.set_output("B1", content == "on")
+end)
+
+while true do
+    if network.stream_open() then
+        network.send_stream(json.encode{ volts=device.analog.get_input("D0") })
+    end
+
+    device.sleep(1)
+end
+```
+
+{: .warning }
+> A fleet key reaches every device in the fleet, and anyone who can open the browser's storage can read it. Use a page like this for your own dashboard. Never put a fleet key in a page that other people can open.
+
+### Example: a server
+
+A server connects in the same way. This Python program uses the [`websockets`](https://pypi.org/project/websockets/) package, prints each message from the device for a minute, and then closes the stream:
+
+```python
+import asyncio, websockets
+
+ADDRESS = "wss://supernext.siliconwitchery.com/fleets/<fleet_id>/devices/<imei>/stream"
+FLEET_KEY = "<fleet_key>"
+
+async def main():
+    async with websockets.connect(ADDRESS) as stream:
+        await stream.send(FLEET_KEY)
+
+        try:
+            async with asyncio.timeout(60):
+                async for content in stream:
+                    print(content)
+        except TimeoutError:
+            pass
+
+asyncio.run(main())
+```
+
+### Stream limits
+
+- **1024 bytes.** The longest message in either direction. Superstack closes the stream when your application sends a longer one.
+- **From the device: about 32 KB a second** in good signal, and less in weak signal. `network.send_stream()` returns `busy` above that.
+- **To the device: about 22 KB a second.** Superstack drops messages that your application sends faster, and does not charge for them. At 16 KB a second, about 3 in 100 messages were lost in a test with good signal.
+- **32 applications.** The most that can connect to one device's stream at once. Each receives every message from the device. The device receives messages from all of them.
+- **One device for each WebSocket.** Open one for each device you want to stream with.
+
+These rates include the 69 bytes that the network adds to each message. An application that reads too slowly loses messages.
+
+### When a stream closes
+
+Superstack checks the stream every 10 seconds. It closes the stream when the fleet key is revoked, the fleet runs out of credit, the device is unpaired, or your application stops answering. A stream stays open while the device is out of reach, and data flows again when the device returns.
+
+The WebSocket's close code and reason say why it closed. A code of 4400 or above is 4000 plus the HTTP status that means the same.
+
+| Code | Reason | Cause |
+| --- | --- | --- |
+| `4400` | `enter the 15-digit IMEI of the device` | The IMEI in the path is not 15 digits |
+| `4400` | `format is text or binary` | `format` has another value |
+| `4401` | `send a fleet key as the first message` | No message arrived within 10 seconds of connecting |
+| `4401` | `the fleet key is not valid, create a new one` | The first message was not a fleet key, or the fleet key has been revoked |
+| `4402` | `the fleet has no credit, top it up to use a stream` | The fleet has no [credit](/pages/superstack/credit) |
+| `4403` | `the fleet key belongs to another fleet` | The fleet key is for another fleet than the one in the path |
+| `4404` | `the device is not paired with this fleet` | The device is not paired with the fleet in the path |
+| `4429` | `the device already has 32 applications connected` | Close one of the others first |
+| `4501` | `the device's firmware does not support streams yet, it updates itself` | Try again after the device has updated |
+| `4503` | `the server could not check the fleet key` or `the server could not check the device` | Superstack could not reach its database. Try again |
+| `1008` | `the application stopped answering` or `the application stopped reading` | The network failed, or your application froze |
+| `1009` | `a message can be at most 1024 bytes` | Your application sent a longer message |
+| `1006` | None | The connection was lost, or Superstack restarted. Connect again |
+
+An address that opens more than 100 streams at once, or more than 10 a second, gets `429 Too Many Requests` instead of a WebSocket. A browser reports this as `1006`.
 
 ---
 

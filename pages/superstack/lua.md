@@ -11,7 +11,7 @@ nav_order: 3
 
 ---
 
-Superstack devices such as the S2 Module run Lua. You upload your code from your AI app or with the [Superstack CLI](/pages/superstack/cli), and the device runs it. This reference lists every function your code can call to read sensors, drive IO, make web requests and receive messages from your application.
+Superstack devices such as the S2 Module run Lua. You upload your code from your AI app or with the [Superstack CLI](/pages/superstack/cli), and the device runs it. This reference lists every function your code can call to read sensors, drive IO, make web requests, receive messages from your application and stream data to it.
 
 Each function runs C code in the firmware. Lua can't reach the parts of the firmware that check in with Superstack and install updates, so no code you upload can stop the device from receiving new code.
 
@@ -75,6 +75,10 @@ Every function and constant on this page, in page order. Each links to its full 
 | [`network.send_message()`](#send-a-message-to-other-devices) | Send a message to other devices |
 | [`network.assign_message_event()`](#assign-an-event-handler-for-messages) | Assign an event handler for messages |
 | [`network.unassign_message_event()`](#disable-the-message-event-handler) | Disable the message event handler |
+| [`network.stream_open()`](#check-if-a-stream-is-open) | Check if a stream is open |
+| [`network.send_stream()`](#send-a-message-on-the-stream) | Send a message on the stream |
+| [`network.assign_stream_event()`](#assign-an-event-handler-for-the-stream) | Assign an event handler for the stream |
+| [`network.unassign_stream_event()`](#disable-the-stream-event-handler) | Disable the stream event handler |
 | [`network.connected()`](#check-if-the-network-is-connected) | Check if the network is connected |
 | [`network.low_power_mode()`](#set-low-power-mode) | Set low power mode |
 | [`location.gps.enable()`](#enable-gps) | Enable GPS |
@@ -1804,6 +1808,169 @@ network.unassign_message_event()
 
 ---
 
+#### Check if a stream is open
+{: .no_toc}
+
+```lua
+network.stream_open()
+```
+
+{: .note-title }
+
+> Returns
+>
+> - **boolean** - `true` while an application is connected to this device's stream, `false` otherwise
+
+{: .note }
+
+> A stream carries live data in both directions between the device and your application, such as a web page or a server. Your application opens it, as [Stream to and from a device](/pages/superstack/api#stream-to-and-from-a-device) describes. Lua can't open or close one. When the application leaves, `network.stream_open()` returns `false` within a second or two, or within 25 seconds if the device loses the network.
+
+{: .warning }
+
+> **A stream spends credit for as long as it is open**, about €0.05 an hour even when nothing is sent. Each message then costs its own size plus 69 bytes, so many small messages cost far more than their content. A 100-byte reading sent once a second costs about €0.61 an hour, and 10 times a second about €6.08 an hour. [What a stream costs](/pages/superstack/credit#what-a-stream-costs) has more examples and ways to spend less.
+
+---
+
+#### Send a message on the stream
+{: .no_toc}
+
+```lua
+network.send_stream(content)
+```
+
+{: .note-title }
+
+> Parameters
+>
+> - `content` - **string** - The message, text or binary. At most 1024 bytes. A longer one raises the error `stream message cannot be longer than 1024 bytes`
+
+{: .note-title }
+
+> Returns
+>
+> - `error` - **string** - `nil` once the device has sent the message, or the reason it did not:
+>     - `"busy"` - The code is sending faster than about 32 KB a second, counting 69 bytes more than the length of each message. Drop the message, or wait a few milliseconds and send it again
+>     - `"closed"` - No application is connected to the stream. Nothing is sent, so nothing is spent
+
+{: .note }
+
+> The call returns at once. Every application connected to the stream receives its own copy, and extra applications cost nothing more.
+>
+> `nil` does not mean that the message arrived. Neither the device nor Superstack stores a stream message or sends it again, so a message can be lost or arrive out of order. Data that must arrive belongs in [`network.post()`](#send-a-post-put-or-patch-request-to-a-web-service).
+>
+> 32 KB a second needs a good signal. With a weak signal, messages arrive later or are lost.
+>
+> A busy stream leaves [GPS](#enable-gps) almost no time, because both use the modem. In a test with 10 messages a second, GPS ran for 1 second in every 48.
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> -- Send the voltage on D0 once a second, only while someone is watching
+> while true do
+>     if network.stream_open() then
+>         network.send_stream(json.encode{ volts=device.analog.get_input("D0") })
+>     end
+>
+>     device.sleep(1)
+> end
+> ```
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> -- Measure 10 times a second, and send 10 readings in each message. This costs about a sixth of what
+> -- sending each reading by itself costs
+> local readings = {}
+>
+> while true do
+>     if network.stream_open() then
+>         readings[#readings + 1] = string.format("%.3f", device.analog.get_input("D0"))
+>
+>         if #readings == 10 then
+>             network.send_stream(table.concat(readings, ","))
+>             readings = {}
+>         end
+>     else
+>         readings = {}
+>     end
+>
+>     device.sleep(0.1)
+> end
+> ```
+
+---
+
+#### Assign an event handler for the stream
+{: .no_toc}
+
+```lua
+network.assign_stream_event(handler)
+```
+
+{: .note-title }
+
+> Parameters
+>
+> - `handler` - **function** - The function to call when a message arrives on the stream. Called with:
+>     - `content` - **string** - The message exactly as your application sent it
+
+{: .note-title }
+
+> Returns
+>
+> - **nil**
+
+{: .note }
+
+> A message that arrives while no handler is assigned, or while the code is stopped, is discarded. The device holds stream messages that Lua has not handled yet, up to about 4 KB, and counts 17 bytes more than the length of each. While that is full, new ones are lost, so keep the handler short.
+>
+> A message on the stream can be lost. Send a command that must arrive as a [message](/pages/superstack/api#send-a-message) instead, which reaches the handler of [`network.assign_message_event()`](#assign-an-event-handler-for-messages).
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> -- Set the brightness of an LED from a slider on a web page, which sends 0 to 100
+> network.assign_stream_event(function(content)
+>     device.pwm.set_output("B1", tonumber(content))
+> end)
+>
+> while true do
+>     device.sleep(1)
+> end
+> ```
+
+---
+
+#### Disable the stream event handler
+{: .no_toc}
+
+```lua
+network.unassign_stream_event()
+```
+
+{: .note-title }
+
+> Returns
+>
+> - **nil**
+
+{: .note-title }
+
+> Example
+>
+> ```lua
+> -- Stop handling stream messages. Later ones are discarded, and still spend credit
+> network.unassign_stream_event()
+> ```
+
+---
+
 #### Check if the network is connected
 {: .no_toc}
 
@@ -1877,7 +2044,7 @@ network.low_power_mode(enabled)
 
 {: .warning }
 
-> Low power mode introduces up to **15 minutes of latency** for code uploads, messages, and starting, stopping or restarting the code, because the S2 receives them only at its check-in every 15 minutes. To return to real-time updates, call `network.low_power_mode(false)` and wait up to 15 minutes for the modem to re-register.
+> Low power mode introduces up to **15 minutes of latency** for code uploads, messages, opening a stream, and starting, stopping or restarting the code, because the S2 receives them only at its check-in every 15 minutes. To return to real-time updates, call `network.low_power_mode(false)` and wait up to 15 minutes for the modem to re-register.
 >
 > Low power mode turns off when the code ends, crashes or is stopped. The S2 always starts with it off.
 
@@ -1930,7 +2097,7 @@ location.gps.enable{ accuracy="HIGH", power_saving="OFF", tracking_interval=1 }
 
 {: .warning }
 
-> `location.gps.enable()` automatically turns on [low power mode](#set-low-power-mode) to allow the modem to share hardware with the GPS. This introduces up to **15 minutes of latency** for code uploads, messages, and starting, stopping or restarting the code. To return to real-time updates, call `location.gps.disable()` followed by `network.low_power_mode(false)`, then wait up to 15 minutes.
+> `location.gps.enable()` automatically turns on [low power mode](#set-low-power-mode) to allow the modem to share hardware with the GPS. This introduces up to **15 minutes of latency** for code uploads, messages, opening a stream, and starting, stopping or restarting the code. To return to real-time updates, call `location.gps.disable()` followed by `network.low_power_mode(false)`, then wait up to 15 minutes.
 >
 > GPS and low power mode turn off when the code ends, crashes or is stopped.
 
