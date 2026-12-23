@@ -182,7 +182,7 @@ The code prints nothing. It sends audio only while the button is held.
 
 Every S2 in the fleet that runs this code can record at the same time. Each note's file name starts with the IMEI of the S2 that recorded it.
 
-Speech costs about €0.43 a minute, so a 10-second note costs about €0.07. The program costs nothing while it waits. [What messages cost](/pages/superstack/credit#what-messages-cost) explains the price.
+A minute of speech is about 0.38 MB, which costs about €0.38 plus the network overhead. The program costs nothing while it waits. [What messages cost](/pages/superstack/credit#what-messages-cost) explains the price.
 
 ---
 

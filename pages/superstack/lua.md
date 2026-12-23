@@ -1754,7 +1754,7 @@ network.send_message(content)
 
 {: .warning }
 
-> **Each message spends credit for its size and its network overhead**, so many small messages cost far more than their content. A 100-byte reading sent once a second costs about €0.86 an hour. Stop sending when the call returns `"no application"`, because a refused message spends credit too. [What messages cost](/pages/superstack/credit#what-messages-cost) has more examples and ways to spend less.
+> **Each message spends credit for its size and its network overhead**, so many small messages cost far more than their content. Stop sending when the call returns `"no application"`, because a refused message spends credit too. [What messages cost](/pages/superstack/credit#what-messages-cost) lists ways to spend less.
 
 {: .note-title }
 

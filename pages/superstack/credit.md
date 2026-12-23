@@ -39,7 +39,7 @@ cost per day = bytes per day / 1,000,000 × €1
 
 What counts depends on how the data travels:
 
-- **Messages** count their content plus the network overhead of sending it, so many small messages cost more than a few large ones. A 100-byte message between a device and your application counts 238 bytes. Sent once a minute, it costs about €0.34 a day. [What messages cost](#what-messages-cost) explains the overhead.
+- **Messages** count their content plus the network overhead of sending it, so many small messages cost more than a few large ones. See [What messages cost](#what-messages-cost).
 - **Code uploads, logs and web requests** count only their content and a few bytes that label it, such as the field names around each log. The price covers their network overhead. A web request that counts 200 bytes with its response, sent once a minute, costs about €0.29 a day.
 
 ---
@@ -74,26 +74,13 @@ Devices and applications can exchange many small messages a second, so the netwo
 - Messages from your application to a device, with a [`POST`](/pages/superstack/api#send-a-message) or [over a WebSocket](/pages/superstack/api#send-and-receive-over-a-websocket).
 - Messages from Lua to [other devices](/pages/superstack/lua#send-a-message-to-other-devices), once as they leave the sender and once as they reach each device.
 
-Each message travels in packets of up to 1024 bytes, and each packet counts 138 bytes more than its content: 69 for the packet and 69 for its confirmation. The IMEIs in front of a message on the WebSocket count nothing.
-
 ```
-cost per hour = messages per hour × (bytes per message + 138 × packets per message) / 1,000,000 × €1
+cost = messages × (bytes per message + overhead per message) / 1,000,000 × €1
 ```
 
-A 2-byte command, such as `on`, counts 140 bytes, so 1,000 of them from your application to one device cost €0.14. Sent from another device, they cost €0.28.
+The IMEIs in front of a message on the WebSocket count nothing.
 
-These are the costs of sending without a pause:
-
-| What the device sends | An hour | A day without a break |
-| --- | --- | --- |
-| Nothing | €0 | €0 |
-| 100 bytes every 10 seconds | €0.09 | €2.06 |
-| 100 bytes every second | €0.86 | €20.56 |
-| 100 bytes, 10 times a second | €8.57 | €206 |
-| The same readings, 10 in each 1000-byte message | €4.10 | €98 |
-| Speech in ADPCM, in 1024-byte messages | €26 | €615 |
-
-The €10 of starter credit lasts about 23 minutes on speech in ADPCM.
+Speech in ADPCM is about 23 MB an hour before the overhead, so the €10 of starter credit lasts less than 27 minutes.
 
 To spend less:
 
