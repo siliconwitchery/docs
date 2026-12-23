@@ -37,10 +37,7 @@ You can estimate what a project will cost from how much data it sends and how of
 cost per day = bytes per day / 1,000,000 × €1
 ```
 
-What counts depends on how the data travels:
-
-- **Messages** count their content plus the network overhead of sending it, so many small messages cost more than a few large ones. See [What messages cost](#what-messages-cost).
-- **Code uploads, logs and web requests** count only their content and a few bytes that label it, such as the field names around each log. The price covers their network overhead. A web request that counts 200 bytes with its response, sent once a minute, costs about €0.29 a day.
+Superstack counts your data and a few bytes that label it, such as the field names around each log. Code that sends 200 bytes a minute sends 288,000 bytes a day, which costs about €0.29 a day.
 
 ---
 
@@ -68,26 +65,21 @@ These are free:
 
 ## What messages cost
 
-Devices and applications can exchange many small messages a second, so the network overhead can be larger than the data itself. Superstack therefore counts that overhead for every message:
+Devices and applications can exchange many messages a second, so the cost adds up. These spend credit:
 
 - Messages from Lua to your application, with [`network.send_message(content)`](/pages/superstack/lua#send-a-message-to-your-application).
 - Messages from your application to a device, with a [`POST`](/pages/superstack/api#send-a-message) or [over a WebSocket](/pages/superstack/api#send-and-receive-over-a-websocket).
 - Messages from Lua to [other devices](/pages/superstack/lua#send-a-message-to-other-devices), once as they leave the sender and once as they reach each device.
 
-```
-cost = messages × (bytes per message + overhead per message) / 1,000,000 × €1
-```
-
 The IMEIs in front of a message on the WebSocket count nothing.
 
-Speech in ADPCM is about 23 MB an hour before the overhead, so the €10 of starter credit lasts less than 27 minutes.
+A 100-byte reading sent every second costs about €8.64 a day. Speech in ADPCM is about 23 MB an hour, so the €10 of starter credit lasts about 27 minutes.
 
 To spend less:
 
 - Send only while someone uses the data. The [telemetry dashboard](/pages/superstack/examples/telemetry-dashboard) stops its devices when the page closes, and [voice notes](/pages/superstack/examples/voice-notes) sends only while a button is held.
 - Stop when `network.send_message()` returns `"no application"`. A message that finds no application spends credit too.
 - Send only as often as someone can use the data. A number on a dashboard rarely needs more than one update a second.
-- Put several readings in one message.
 - Record speech in [ADPCM](/pages/superstack/lua#assign-an-event-handler-for-microphone-audio), which takes a quarter of the data.
 
 Several applications can receive the same message for the cost of one, because Superstack makes the copies. A message to several devices spends credit for each device it reaches.

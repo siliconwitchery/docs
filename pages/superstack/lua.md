@@ -1754,7 +1754,7 @@ network.send_message(content)
 
 {: .warning }
 
-> **Each message spends credit for its size and its network overhead**, so many small messages cost far more than their content. Stop sending when the call returns `"no application"`, because a refused message spends credit too. [What messages cost](/pages/superstack/credit#what-messages-cost) lists ways to spend less.
+> **Each message spends credit**, so live data adds up. A 100-byte reading sent every second costs about €8.64 a day. Stop sending when the call returns `"no application"`, because a refused message spends credit too. [What messages cost](/pages/superstack/credit#what-messages-cost) lists ways to spend less.
 
 {: .note-title }
 
@@ -1814,7 +1814,7 @@ network.send_message(content, { imei=imei, expires_in=3600 })
 
 > `nil` means that the message is queued, not that a device has received it. The other devices receive it in the handler they assign with [`network.assign_message_event()`](#assign-an-event-handler-for-messages), and [How a message reaches a device](/pages/superstack/api#how-a-message-reaches-a-device) describes when. No fleet key is needed.
 >
-> The message spends credit for its size and its network overhead, once as it leaves this device and once as it reaches each of the others. See [What messages cost](/pages/superstack/credit#what-messages-cost).
+> The message spends credit once as it leaves this device and once as it reaches each of the others. See [What messages cost](/pages/superstack/credit#what-messages-cost).
 >
 > The call waits for Superstack's answer. It shares the limit of one waiting request with `network.get()` and the other web requests. A handler can run while the main code waits for one of them, and a message sent from the handler then returns `"busy"`. Send from the main loop instead, as the [example that answers a message](#assign-an-event-handler-for-messages) does. About 60 IMEIs fit beside a 4096-byte message. A longer list raises the error `imei names too many devices`.
 

@@ -199,7 +199,7 @@ Keep these in mind:
 - **Nothing is stored for your application.** A message that a device sends while no application is connected is lost, and Lua receives `no application`.
 - **Each application receives every message.** Up to 32 can connect to one fleet at once.
 - **Speed.** In good signal, a device sends and receives about 25 KB a second. A slow device does not hold up the others.
-- **Credit.** Messages in both directions count their size and their network overhead. A WebSocket with no messages costs nothing. See [What messages cost](/pages/superstack/credit#what-messages-cost).
+- **Credit.** Messages in both directions spend credit. A WebSocket with no messages costs nothing. See [What messages cost](/pages/superstack/credit#what-messages-cost).
 
 Two examples use the WebSocket: the [telemetry dashboard](/pages/superstack/examples/telemetry-dashboard), a web page for a whole fleet, and [voice notes](/pages/superstack/examples/voice-notes), a program that records speech from a device.
 

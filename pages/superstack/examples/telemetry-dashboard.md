@@ -168,7 +168,7 @@ end
 The page works the same from a file, from GitHub Pages or from any other web host. The browser forgets the fleet key when you close the page.
 
 {: .warning }
-> **Every S2 spends credit while a dashboard is open.** Each reading is small, so most of the cost is network overhead. Close the page when you finish, and the S2s stop within a few seconds. Several open pages cost no more than one. [What messages cost](/pages/superstack/credit#what-messages-cost) explains the price.
+> **Every S2 spends credit while a dashboard is open**, about €0.10 an hour each at one reading a second. Close the page when you finish, and the S2s stop within a few seconds. Several open pages cost no more than one. [What messages cost](/pages/superstack/credit#what-messages-cost) explains the price.
 
 ---
 
