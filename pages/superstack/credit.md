@@ -31,13 +31,16 @@ Every S2 Module has a SIM and a data plan built in. You pay for the data that yo
 | Data | €1 per MB, where 1 MB is 1,000,000 bytes |
 | Top-up | From €1 to €1,000 at a time, before tax |
 
-The price covers the network overhead around your data, except for [messages](#what-messages-cost). Superstack counts only your data and a few bytes that label it, such as the field names around each log, so you can estimate the cost from the size of your own data:
+You can estimate what a project will cost from how much data it sends and how often:
 
 ```
 cost per day = bytes per day / 1,000,000 × €1
 ```
 
-Code that sends 200 bytes a minute to a web service sends 288,000 bytes a day, which costs about €0.29 a day.
+What counts depends on how the data travels:
+
+- **Messages** count their content plus the network overhead of sending it, so many small messages cost more than a few large ones. A 100-byte message between a device and your application counts 238 bytes. Sent once a minute, it costs about €0.34 a day. [What messages cost](#what-messages-cost) explains the overhead.
+- **Code uploads, logs and web requests** count only their content and a few bytes that label it, such as the field names around each log. The price covers their network overhead. A web request that counts 200 bytes with its response, sent once a minute, costs about €0.29 a day.
 
 ---
 
@@ -47,7 +50,7 @@ These spend credit, in both directions:
 
 - **Code uploads.** An upload sends each device the whole bundle, which is every code file, not only the ones that changed. Each save during `superstack dev` therefore spends the bundle's size. A fleet upload sends the bundle to every device in the fleet. An upload of identical files sends nothing.
 - **Logs.** The output of `print()`, and the logs that say code started, ended, stopped or crashed.
-- **Messages to a device**, from your application or from another device's Lua. A message between devices spends credit when it leaves the sender, and again as it reaches each device. Every message also counts its network overhead. See [What messages cost](#what-messages-cost).
+- **Messages to a device**, from your application or from another device's Lua. A message between devices spends credit when it leaves the sender, and again as it reaches each device.
 - **Messages to your application** from Lua.
 - **Web requests from Lua.** A request counts its URL, headers and body, and the response counts its status and body, or its error.
 
