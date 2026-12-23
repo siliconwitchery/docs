@@ -82,10 +82,10 @@ Sending without a pause adds up quickly. These are the costs of the messages fro
 | 100 bytes every second | €0.61 | €14.60 |
 | 100 bytes, 10 times a second | €6.08 | €146 |
 | The same readings, 10 in each 1000-byte message | €3.85 | €92 |
-| Speech at 16 KB a second, in 1000-byte messages | €62 | €1,478 |
+| Speech at 25 KB a second, in 1000-byte messages | €96 | €2,309 |
 | As much as the radio carries, 32 KB a second | €118 | €2,831 |
 
-The €10 of starter credit lasts about 8 days on a stream that sends nothing, and about 10 minutes on speech at 16 KB a second.
+The €10 of starter credit lasts about 8 days on a stream that sends nothing, and about 6 minutes on speech at 25 KB a second.
 
 To spend less:
 

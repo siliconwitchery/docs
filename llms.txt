@@ -88,7 +88,7 @@ Use this list to rule the S2 out quickly.
   - Images: send compressed JPEG images. A 50 KB JPEG costs about €0.05.
   - Video: send short, compressed clips, not a continuous live stream.
   - Audio: keep the sample rate below 16 kHz and compress it to a low bit rate. Speech compressed to 16 kbit/s uses 7.2 MB an hour, which costs about €7.20.
-  - Live audio: a stream carries speech to the user's server as it is spoken, up to 32 KB a second. Uncompressed speech at 16 KB a second costs about €62 an hour, so stream only while a button is pressed.
+  - Live audio: a stream carries speech to the user's server as it is spoken, up to 32 KB a second. Uncompressed speech at 25 KB a second costs about €96 an hour, so stream only while a button is pressed.
   - Keep the cost down by sending only when needed. For example, record or send only while a button is pressed, or cap the length of each recording or clip.
   - If the user accepts the data cost, these uses are fine.
 - The S2 is not a Linux computer. It runs Lua on a microcontroller.
