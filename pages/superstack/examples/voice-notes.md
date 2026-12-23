@@ -90,9 +90,8 @@ device.pdm.assign_read_event(2041, function(block)
     end
 end, { sample_rate = 12500, format = "adpcm" })
 
--- device.sleep() hands over events only every 100 ms, which can drop blocks
 while true do
-    device.sleep_ms(1)
+    device.sleep(1)
 end
 ```
 
@@ -124,6 +123,12 @@ The code prints nothing. It sends audio only while the button is held.
     socket.onmessage = (event) => {
         // Each message is the device's IMEI, a space, then what Lua sent
         const message = Buffer.from(event.data)
+
+        if (message.toString("latin1", 0, 6) === "error ") {
+            console.log(message.toString())
+            return
+        }
+
         const imei = message.toString("latin1", 0, 15)
         const content = message.subarray(16)
 
@@ -177,7 +182,7 @@ The code prints nothing. It sends audio only while the button is held.
 
 Every S2 in the fleet that runs this code can record at the same time. Each note's file name starts with the IMEI of the S2 that recorded it.
 
-Speech costs about €0.43 a minute, so a 10-second note costs about €0.07. The program costs nothing while it waits. [What live messages cost](/pages/superstack/credit#what-live-messages-cost) explains the price.
+Speech costs about €0.43 a minute, so a 10-second note costs about €0.07. The program costs nothing while it waits. [What messages cost](/pages/superstack/credit#what-messages-cost) explains the price.
 
 ---
 

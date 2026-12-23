@@ -31,13 +31,13 @@ Every S2 Module has a SIM and a data plan built in. You pay for the data that yo
 | Data | €1 per MB, where 1 MB is 1,000,000 bytes |
 | Top-up | From €1 to €1,000 at a time, before tax |
 
-The price covers the network overhead around your data, except for [live messages](#what-live-messages-cost). Superstack counts only your data and a few bytes that label it, such as the field names around each log, so you can estimate the cost from the size of your own data:
+The price covers the network overhead around your data, except for [messages](#what-messages-cost). Superstack counts only your data and a few bytes that label it, such as the field names around each log, so you can estimate the cost from the size of your own data:
 
 ```
 cost per day = bytes per day / 1,000,000 × €1
 ```
 
-Code that sends 200 bytes a minute sends 288,000 bytes a day, which costs about €0.29 a day.
+Code that sends 200 bytes a minute to a web service sends 288,000 bytes a day, which costs about €0.29 a day.
 
 ---
 
@@ -47,8 +47,8 @@ These spend credit, in both directions:
 
 - **Code uploads.** An upload sends each device the whole bundle, which is every code file, not only the ones that changed. Each save during `superstack dev` therefore spends the bundle's size. A fleet upload sends the bundle to every device in the fleet. An upload of identical files sends nothing.
 - **Logs.** The output of `print()`, and the logs that say code started, ended, stopped or crashed.
-- **Messages to a device**, from your application or from another device's Lua. A message between devices spends credit when it leaves the sender, and again as it reaches each device.
-- **Messages to your application** from Lua. These and the messages your application sends over a WebSocket also count their network overhead. See [What live messages cost](#what-live-messages-cost).
+- **Messages to a device**, from your application or from another device's Lua. A message between devices spends credit when it leaves the sender, and again as it reaches each device. Every message also counts its network overhead. See [What messages cost](#what-messages-cost).
+- **Messages to your application** from Lua.
 - **Web requests from Lua.** A request counts its URL, headers and body, and the response counts its status and body, or its error.
 
 Data that the network resends on its own spends nothing, and a device that is offline spends nothing. An upload or a message that fails partway, such as over a weak connection, spends credit for the part that arrived, and each retry spends again.
@@ -63,18 +63,21 @@ These are free:
 
 ---
 
-## What live messages cost
+## What messages cost
 
-A device and an application can exchange many small messages a second, so the network overhead can be larger than the data itself. Superstack therefore counts that overhead for two kinds of message:
+Devices and applications can exchange many small messages a second, so the network overhead can be larger than the data itself. Superstack therefore counts that overhead for every message:
 
 - Messages from Lua to your application, with [`network.send_message(content)`](/pages/superstack/lua#send-a-message-to-your-application).
-- Messages from your application to a device [over a WebSocket](/pages/superstack/api#send-and-receive-over-a-websocket).
+- Messages from your application to a device, with a [`POST`](/pages/superstack/api#send-a-message) or [over a WebSocket](/pages/superstack/api#send-and-receive-over-a-websocket).
+- Messages from Lua to [other devices](/pages/superstack/lua#send-a-message-to-other-devices), once as they leave the sender and once as they reach each device.
 
 Each message travels in packets of up to 1024 bytes, and each packet counts 138 bytes more than its content: 69 for the packet and 69 for its confirmation. The IMEIs in front of a message on the WebSocket count nothing.
 
 ```
 cost per hour = messages per hour × (bytes per message + 138 × packets per message) / 1,000,000 × €1
 ```
+
+A 2-byte command, such as `on`, counts 140 bytes, so 1,000 of them from your application to one device cost €0.14. Sent from another device, they cost €0.28.
 
 These are the costs of sending without a pause:
 
@@ -96,7 +99,6 @@ To spend less:
 - Send only as often as someone can use the data. A number on a dashboard rarely needs more than one update a second.
 - Put several readings in one message.
 - Record speech in [ADPCM](/pages/superstack/lua#assign-an-event-handler-for-microphone-audio), which takes a quarter of the data.
-- Send commands and settings with a [`POST`](/pages/superstack/api#send-a-message), which counts no overhead.
 
 Several applications can receive the same message for the cost of one, because Superstack makes the copies. A message to several devices spends credit for each device it reaches.
 

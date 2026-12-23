@@ -125,6 +125,8 @@ end
         find("connect").onclick = () => {
             const socket = new WebSocket(`wss://supernext.siliconwitchery.com/fleets/${find("fleet").value}/messages`)
             const rows = {}
+            find("devices").replaceChildren()
+            find("connect").disabled = true
 
             socket.onopen = () => {
                 socket.send(find("key").value)
@@ -132,6 +134,11 @@ end
             }
 
             socket.onmessage = (event) => {
+                if (event.data.startsWith("error ")) {
+                    console.log(event.data)
+                    return
+                }
+
                 // Each message is the device's IMEI, a space, then what Lua sent
                 const imei = event.data.slice(0, 15)
                 const reading = JSON.parse(event.data.slice(16))
@@ -147,18 +154,21 @@ end
                 rows[imei].cells[1].textContent = `${reading.volts.toFixed(2)} V`
             }
 
-            socket.onclose = (event) => alert(event.reason || "Disconnected")
+            socket.onclose = (event) => {
+                find("connect").disabled = false
+                alert(event.reason || "Disconnected")
+            }
         }
     </script>
     ```
 
-1. Open the file in a browser, enter the fleet id and the fleet key, and press **Connect**. Each S2 appears within a few seconds. One in [low power mode](/pages/superstack/lua#set-low-power-mode) can take up to 15 minutes.
+1. Open the file in a browser, enter the fleet id and the fleet key, and press **Connect**. Each S2 appears within a few seconds, or longer in a fleet of more than about 30. One in [low power mode](/pages/superstack/lua#set-low-power-mode) can take up to 15 minutes.
 1. Turn a potentiometer, and its voltage changes on the page. Press **On** to light that S2's LED.
 
 The page works the same from a file, from GitHub Pages or from any other web host. The browser forgets the fleet key when you close the page.
 
 {: .warning }
-> **Every S2 spends credit while a dashboard is open**, about €0.60 an hour each at one reading a second. Close the page when you finish, and the S2s stop within a few seconds. Several open pages cost no more than one. [What live messages cost](/pages/superstack/credit#what-live-messages-cost) explains the price.
+> **Every S2 spends credit while a dashboard is open**, about €0.60 an hour each at one reading a second. Close the page when you finish, and the S2s stop within a few seconds. Several open pages cost no more than one. [What messages cost](/pages/superstack/credit#what-messages-cost) explains the price.
 
 ---
 

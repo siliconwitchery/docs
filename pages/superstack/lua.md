@@ -1748,13 +1748,13 @@ network.send_message(content)
 
 > Every application [connected to the fleet over a WebSocket](/pages/superstack/api#send-and-receive-over-a-websocket) receives the message, with this device's IMEI. The device needs no fleet key, and nothing to open or close.
 >
-> The call returns at once, before the message arrives, so `"no application"` and `"no credit"` are about an earlier message. The message that gets one of them back is not sent either. Superstack never stores a message for an application, so one that finds no application is lost. To reach a web service that is not connected, use [`network.post()`](#send-a-post-put-or-patch-request-to-a-web-service).
+> The call returns at once, before the message arrives, so `"no application"` and `"no credit"` are about an earlier message. The message that gets one of them back is not sent either. Each error is returned once, and the next call sends again. Superstack never stores a message for an application, so one that finds no application is lost. To reach a web service that is not connected, use [`network.post()`](#send-a-post-put-or-patch-request-to-a-web-service).
 >
-> Messages arrive once and in the order the code sent them. In good signal a device sends about 25 KB a second, and less in weak signal. While the device has no network, messages wait on the device, and the call returns `"busy"` once there is no room for more.
+> Messages arrive once and in the order the code sent them. In good signal a device sends about 25 KB a second, and less in weak signal. While the device has no network, messages wait on the device, and the call returns `"busy"` once there is no room for more. Messages that still wait when the device restarts are lost.
 
 {: .warning }
 
-> **Each message spends credit for its size and its network overhead**, so many small messages cost far more than their content. A 100-byte reading sent once a second costs about €0.86 an hour. Stop sending when the call returns `"no application"`, because a refused message spends credit too. [What live messages cost](/pages/superstack/credit#what-live-messages-cost) has more examples and ways to spend less.
+> **Each message spends credit for its size and its network overhead**, so many small messages cost far more than their content. A 100-byte reading sent once a second costs about €0.86 an hour. Stop sending when the call returns `"no application"`, because a refused message spends credit too. [What messages cost](/pages/superstack/credit#what-messages-cost) has more examples and ways to spend less.
 
 {: .note-title }
 
@@ -1813,6 +1813,8 @@ network.send_message(content, { imei=imei, expires_in=3600 })
 {: .note }
 
 > `nil` means that the message is queued, not that a device has received it. The other devices receive it in the handler they assign with [`network.assign_message_event()`](#assign-an-event-handler-for-messages), and [How a message reaches a device](/pages/superstack/api#how-a-message-reaches-a-device) describes when. No fleet key is needed.
+>
+> The message spends credit for its size and its network overhead, once as it leaves this device and once as it reaches each of the others. See [What messages cost](/pages/superstack/credit#what-messages-cost).
 >
 > The call waits for Superstack's answer. It shares the limit of one waiting request with `network.get()` and the other web requests. A handler can run while the main code waits for one of them, and a message sent from the handler then returns `"busy"`. Send from the main loop instead, as the [example that answers a message](#assign-an-event-handler-for-messages) does. About 60 IMEIs fit beside a 4096-byte message. A longer list raises the error `imei names too many devices`.
 

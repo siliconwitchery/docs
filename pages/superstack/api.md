@@ -139,12 +139,17 @@ One WebSocket reaches every device in the fleet, in both directions. Your applic
 > - `359404230000001,359404230000002 on` - Several devices, with commas and no spaces between them
 > - `all on` - Every device paired with the fleet, except any that already have 100 messages queued
 >
-> The content is at most 4096 bytes. Lua receives only the content. Send a text or a binary WebSocket message, because Lua receives both as a string.
+> The content is at most 4096 bytes. Lua receives only the content. Send a text or a binary WebSocket message, because Lua receives both as a string. Superstack keeps the message for 1 hour for a device that has not collected it. To choose another time, send it with a [`POST`](#send-a-message) and `expires_in`.
 
 {: .note-title }
 > Messages from devices
 >
 > Each one is the 15-digit IMEI of the device that sent it, then a space, then the content exactly as Lua sent it. The content always starts at index 16.
+
+{: .note-title }
+> Errors
+>
+> When Superstack can't send one of your messages, you receive `error`, a space, then the reason, such as `error device 359404230000001 is not paired with this fleet`. The WebSocket stays open, and your other messages are not affected. [Message errors](#message-errors) lists every reason, and those that close the WebSocket.
 
 This page prints every message from the fleet, and sends one to all of it:
 
@@ -158,6 +163,11 @@ This page prints every message from the fleet, and sends one to all of it:
     }
 
     socket.onmessage = (event) => {
+        if (event.data.startsWith("error ")) {
+            console.log(event.data)
+            return
+        }
+
         const imei = event.data.slice(0, 15)
         const content = event.data.slice(16)
         console.log(imei, content)
@@ -189,7 +199,7 @@ Keep these in mind:
 - **Nothing is stored for your application.** A message that a device sends while no application is connected is lost, and Lua receives `no application`.
 - **Each application receives every message.** Up to 32 can connect to one fleet at once.
 - **Speed.** In good signal, a device sends and receives about 25 KB a second. A slow device does not hold up the others.
-- **Credit.** Messages in both directions count their size and their network overhead. A WebSocket with no messages costs nothing. See [What live messages cost](/pages/superstack/credit#what-live-messages-cost).
+- **Credit.** Messages in both directions count their size and their network overhead. A WebSocket with no messages costs nothing. See [What messages cost](/pages/superstack/credit#what-messages-cost).
 
 Two examples use the WebSocket: the [telemetry dashboard](/pages/superstack/examples/telemetry-dashboard), a web page for a whole fleet, and [voice notes](/pages/superstack/examples/voice-notes), a program that records speech from a device.
 
@@ -201,8 +211,8 @@ When Superstack accepts a message, from a `POST` or a WebSocket, it takes one co
 
 How soon a device receives it depends on when it last used the network:
 
-- **In the last 10 seconds.** The message goes straight over, usually in under half a second. A device that keeps sending or receiving stays this fast.
-- **Longer ago.** Superstack queues the message and wakes the device, which takes about 1 to 3 seconds.
+- **In the last 8 seconds.** The message goes straight over, usually in under half a second. A device that keeps sending or receiving stays this fast.
+- **Longer ago.** Superstack queues the message and wakes the device, which takes about 1 to 3 seconds. Superstack wakes at most 10 devices a second, so a message to an idle fleet of 100 takes 10 seconds or more to reach them all.
 - **In [low power mode](/pages/superstack/lua#set-low-power-mode).** The message stays queued until the device's next check-in, up to 15 minutes later.
 
 Each device receives its messages once, and in the order Superstack accepted them. Superstack removes a message from the queue when the device confirms that it received it. A message the device does not confirm stays queued, and Superstack tries again at the next check-in.
@@ -221,7 +231,7 @@ While the fleet has no [credit](/pages/superstack/credit), Superstack delivers n
 
 Superstack discards a message without delivering it in these cases:
 
-- The device has not confirmed it before `expires_in` runs out.
+- The device has not confirmed it before `expires_in` runs out, or within 1 hour for a message from a WebSocket.
 - The device has refused it, or stopped answering partway through it, three times.
 - The device is unpaired from the fleet. Its queued messages are discarded, so a device paired with another fleet never receives them.
 
@@ -249,27 +259,32 @@ The [Lua reference](/pages/superstack/lua#assign-an-event-handler-for-messages) 
 
 ## Message errors
 
-Superstack refuses the whole message when any part of it fails, and sends it to no device. A `POST` gets the status below, with a plain-text sentence in the body that says what went wrong. A WebSocket closes with a code that is 4000 plus the same status, such as `4402`, and the same sentence as its reason. Connect again once you have fixed the cause. Superstack checks the fleet key first, so a request without a valid fleet key gets `401 Unauthorized` whatever else is wrong. The exception is an address that has sent 20 invalid fleet keys. Superstack then refuses its requests with `429 Too Many Requests` before checking the key, and allows one more every 10 seconds.
+Superstack refuses the whole message when any part of it fails, and sends it to no device. A `POST` gets the status below, with a plain-text sentence in the body that says what went wrong.
 
-| Status | Response body | Cause |
-| --- | --- | --- |
-| `400 Bad Request` | `enter the 15-digit IMEI of each device` | An `imei` is not 15 digits |
-| `400 Bad Request` | `device <imei> is not paired with this fleet` | An `imei` names a device that is not paired with the fleet |
-| `400 Bad Request` | `format is text or binary` | The WebSocket's `format` has another value |
-| `400 Bad Request` | `start each message with the devices it is for, then a space` | A WebSocket message has no space, or nothing before it |
-| `400 Bad Request` | `expires_in is a whole number of seconds from 30 to 1209600 (14 days)` | `expires_in` is out of range or not a whole number |
-| `400 Bad Request` | `the server could not read the message` | The request body of a `POST` could not be read |
-| `401 Unauthorized` | `send a fleet key with the request` | The `POST` has no fleet key |
-| `401 Unauthorized` | `send a fleet key as the first message` | The WebSocket received no message within 10 seconds of connecting |
-| `401 Unauthorized` | `the fleet key is not valid, create a new one` | The fleet key has been revoked, its fleet has been deleted, or it was never valid |
-| `402 Payment Required` | `the fleet has no credit, top it up to send messages` | The fleet has no [credit](/pages/superstack/credit). Top it up, then send the message again |
-| `403 Forbidden` | `the fleet key belongs to another fleet` | The fleet key is for another fleet than the one in the path |
-| `404 Not Found` | `no such fleet` | The fleet id in the path is not a whole number above 0 |
-| `413 Content Too Large` | `the message can be at most 4096 bytes` | The message is longer than 4096 bytes |
-| `429 Too Many Requests` | `device <imei> already has 100 queued messages, try again after it receives some` | A device the request names already has 100 messages queued |
-| `429 Too Many Requests` | `the fleet already has 32 applications connected` | Close one of the other WebSockets first |
-| `429 Too Many Requests` | `too many requests, try again in <seconds>s` | The fleet sent more than 100 requests at once, or more than 20 a second, across all of its fleet keys. Wait the number of seconds in the `Retry-After` header, then send again. Only this refusal has a `Retry-After` header. It does not apply to messages on a WebSocket |
-| `503 Service Unavailable` | `the server could not check the fleet key` or `the server could not queue the message` | Superstack could not reach its database. Try again |
+A WebSocket stays open when only that message is at fault, and your application receives `error`, a space, then the same sentence. When the cause stops every message, such as a fleet without credit, the WebSocket closes. Its code is 4000 plus the status, such as `4402`, and its reason is the same sentence. Connect again once you have fixed the cause.
+
+Superstack checks the fleet key first, so a request without a valid fleet key gets `401 Unauthorized` whatever else is wrong. The exception is an address that has sent 20 invalid fleet keys. Superstack then refuses its requests with `429 Too Many Requests` before checking the key, and allows one more every 10 seconds.
+
+| Status | Sentence | WebSocket | Cause |
+| --- | --- | --- | --- |
+| `400 Bad Request` | `enter the 15-digit IMEI of each device` | Stays open | An `imei` is not 15 digits |
+| `400 Bad Request` | `device <imei> is not paired with this fleet` | Stays open | An `imei` names a device that is not paired with the fleet |
+| `400 Bad Request` | `format is text or binary` | Closes, `4400` | The WebSocket's `format` has another value |
+| `400 Bad Request` | `start each message with the devices it is for, then a space` | Stays open | A WebSocket message has no space, or nothing before it |
+| `400 Bad Request` | `expires_in is a whole number of seconds from 30 to 1209600 (14 days)` | `POST` only | `expires_in` is out of range or not a whole number |
+| `400 Bad Request` | `the server could not read the message` | `POST` only | The request body of a `POST` could not be read |
+| `401 Unauthorized` | `send a fleet key with the request` | `POST` only | The `POST` has no fleet key |
+| `401 Unauthorized` | `send a fleet key as the first message` | Closes, `4401` | The WebSocket received no message within 10 seconds of connecting |
+| `401 Unauthorized` | `the fleet key is not valid, create a new one` | Closes, `4401` | The fleet key has been revoked, its fleet has been deleted, or it was never valid |
+| `402 Payment Required` | `the fleet has no credit, top it up to send messages` | Closes, `4402` | The fleet has no [credit](/pages/superstack/credit). Top it up, then send the message again |
+| `403 Forbidden` | `the fleet key belongs to another fleet` | Closes, `4403` | The fleet key is for another fleet than the one in the path |
+| `404 Not Found` | `no such fleet` | Closes, `4404` | The fleet id in the path is not a whole number above 0 |
+| `413 Content Too Large` | `the message can be at most 4096 bytes` | Stays open | The message is longer than 4096 bytes |
+| `429 Too Many Requests` | `device <imei> already has 100 queued messages, try again after it receives some` | Stays open | A device the request names already has 100 messages queued |
+| `429 Too Many Requests` | `the fleet already has 32 applications connected` | Closes, `4429` | Close one of the other WebSockets first |
+| `429 Too Many Requests` | `too many requests, try again in <seconds>s` | `POST` only | The fleet sent more than 100 requests at once, or more than 20 a second, across all of its fleet keys. Wait the number of seconds in the `Retry-After` header, then send again. Only this refusal has a `Retry-After` header. It does not apply to messages on a WebSocket |
+| `503 Service Unavailable` | `the server could not check the fleet key` | Closes, `4503` | Superstack could not reach its database. Try again |
+| `503 Service Unavailable` | `the server could not queue the message` | Stays open | Superstack could not reach its database. Try again |
 
 Superstack checks a connected WebSocket every 10 seconds, and closes it when the fleet key is revoked or the fleet runs out of credit. A WebSocket also closes with one of these codes:
 
