@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" width="18mm" height="18mm">
+<defs>
+<linearGradient id="bezel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a393f"/><stop offset="1" stop-color="#151418"/></linearGradient>
+<linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d0c0f"/><stop offset="1" stop-color="#2a292f"/></linearGradient>
+<radialGradient id="cap" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#4a4950"/><stop offset="0.6" stop-color="#28272c"/><stop offset="1" stop-color="#1a191d"/></radialGradient>
+</defs>
+<circle cx="9" cy="9" r="8.94" fill="url(#bezel)" stroke="#4a4850" stroke-width="0.12"/>
+<circle cx="9" cy="9" r="6.3" fill="url(#ring)"/>
+<circle cx="9" cy="9" r="5.8" fill="url(#cap)" stroke="#4a4850" stroke-width="0.12"/>
+</svg>

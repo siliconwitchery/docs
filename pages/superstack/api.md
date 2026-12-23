@@ -319,6 +319,8 @@ async def main():
 asyncio.run(main())
 ```
 
+The [voice journal](/pages/superstack/examples/voice-journal) is a complete project that streams speech from a microphone to a Python program.
+
 ### Stream limits
 
 - **1024 bytes.** The longest message in either direction. Superstack closes the stream when your application sends a longer one.
