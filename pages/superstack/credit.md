@@ -11,7 +11,7 @@ nav_order: 5
 
 ---
 
-Every S2 Module has a SIM and a data plan built in. You pay for the data that your code and your application send, with credit that you add to a fleet in advance. There is no subscription or contract.
+Every S2 Module has a SIM and a data plan built in. You pay for the data that your code and your application send, with credit that you add to a fleet in advance. Connecting, check-ins, firmware updates and resends are on us. There is no subscription or contract.
 
 ---
 
@@ -31,13 +31,9 @@ Every S2 Module has a SIM and a data plan built in. You pay for the data that yo
 | Data | €1 per MB, where 1 MB is 1,000,000 bytes |
 | Top-up | From €1 to €1,000 at a time, before tax |
 
-You can estimate what a project will cost from how much data it sends and how often:
+Superstack counts your data at its full size on the cellular network: every packet that carries it and every packet that confirms it, with their network headers. A message therefore costs more than its content alone.
 
-```
-cost per day = bytes per day / 1,000,000 × €1
-```
-
-Superstack counts your data and a few bytes that label it, such as the field names around each log. Code that sends 200 bytes a minute sends 288,000 bytes a day, which costs about €0.29 a day.
+To estimate what a project will cost from how much data it sends and how often, use the [cost calculator](https://www.siliconwitchery.com/pricing#calculator).
 
 ---
 
@@ -45,17 +41,19 @@ Superstack counts your data and a few bytes that label it, such as the field nam
 
 These spend credit, in both directions:
 
-- **Code uploads.** An upload sends each device the whole bundle, which is every code file, not only the ones that changed. Each save during `superstack dev` therefore spends the bundle's size. A fleet upload sends the bundle to every device in the fleet. An upload of identical files sends nothing.
+- **Code uploads.** An upload sends each device the whole bundle, which is every code file, not only the ones that changed. Each save during `superstack dev` therefore spends credit for the whole bundle. A fleet upload sends the bundle to every device in the fleet. An upload of identical files sends nothing.
 - **Logs.** The output of `print()`, and the logs that say code started, ended, stopped or crashed.
 - **Messages to a device**, from your application or from another device's Lua. A message between devices spends credit when it leaves the sender, and again as it reaches each device.
 - **Messages to your application** from Lua.
 - **Web requests from Lua.** A request counts its URL, headers and body, and the response counts its status and body, or its error.
 
-Data that the network resends on its own spends nothing, and a device that is offline spends nothing. An upload or a message that fails partway, such as over a weak connection, spends credit for the part that arrived, and each retry spends again.
+A device that is offline spends nothing. An upload or a message that fails partway, such as over a weak connection, spends credit for the part that arrived, and trying it again from the start spends again.
 
 These are free:
 
-- Check-ins between the S2 and Superstack.
+- Connecting the S2 to Superstack.
+- Check-ins between the S2 and Superstack, and waking an idle S2 for one.
+- Packets sent again because the network lost them.
 - Pairing and unpairing.
 - Starting, stopping and restarting code.
 - Firmware updates.
@@ -73,10 +71,11 @@ Devices and applications can exchange many messages a second, so the cost adds u
 
 The IMEIs in front of a message on the WebSocket count nothing.
 
-A 100-byte reading sent every second costs about €8.64 a day. Speech in ADPCM is about 23 MB an hour, so the €10 of starter credit lasts about 27 minutes.
+Every message, web request and log also carries network headers and a confirmation, however short it is. Many small messages therefore cost much more than one message with the same content. A message after a pause costs the same as one sent while the device is in use, because connecting is free.
 
 To spend less:
 
+- Combine readings, which saves the most. Keep them in a Lua table, and send them together in one message or web request of up to 4096 bytes.
 - Send only while someone uses the data. The [telemetry dashboard](/pages/superstack/examples/telemetry-dashboard) stops its devices when the page closes, and [voice notes](/pages/superstack/examples/voice-notes) sends only while a button is held.
 - Stop when `network.send_message()` returns `"no application"`. A message that finds no application spends credit too.
 - Send only as often as someone can use the data. A number on a dashboard rarely needs more than one update a second.

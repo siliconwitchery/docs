@@ -1737,7 +1737,7 @@ network.send_message(content)
 
 {: .warning }
 
-> **Each message spends credit**, so live data adds up. A 100-byte reading sent every second costs about €8.64 a day. Stop sending when the call returns `"no application"`, because a refused message spends credit too. [What messages cost](/pages/superstack/credit#what-messages-cost) lists ways to spend less.
+> **Each message spends credit**, so live data adds up. Each one also carries network headers and a confirmation, so many small messages cost much more than one with the same content. Stop sending when the call returns `"no application"`, because a refused message spends credit too. [What messages cost](/pages/superstack/credit#what-messages-cost) lists ways to spend less.
 
 {: .note-title }
 
