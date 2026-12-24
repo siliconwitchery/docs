@@ -198,7 +198,7 @@ Keep these in mind:
 - **Connecting wakes no device.** A device sends when its code decides to. To start devices that wait, send them a message.
 - **Nothing is stored for your application.** A message that a device sends while no application is connected is lost, and Lua receives `no application`.
 - **Each application receives every message.** Up to 32 can connect to one fleet at once.
-- **Speed.** In good signal, a device sends and receives about 25 KB a second. A slow device does not hold up the others.
+- **Speed.** In good signal, a device sends about 20 KB a second and receives about 15 KB a second. A slow device does not hold up the others.
 - **Credit.** Messages in both directions spend credit. A WebSocket with no messages costs nothing. See [What messages cost](/pages/superstack/credit#what-messages-cost).
 
 Two examples use the WebSocket: the [telemetry dashboard](/pages/superstack/examples/telemetry-dashboard), a web page for a whole fleet, and [voice notes](/pages/superstack/examples/voice-notes), a program that records speech from a device.
@@ -211,8 +211,8 @@ When Superstack accepts a message, from a `POST` or a WebSocket, it takes one co
 
 How soon a device receives it depends on when it last used the network:
 
-- **In the last 8 seconds.** The message goes straight over, usually in under half a second. A device that keeps sending or receiving stays this fast.
-- **Longer ago.** Superstack queues the message and wakes the device, which takes about 1 to 3 seconds. Superstack wakes at most 10 devices a second, so a message to an idle fleet of 100 takes 10 seconds or more to reach them all.
+- **In the last 8 seconds.** The message goes straight over. A device that keeps sending or receiving stays this fast.
+- **Longer ago.** Superstack queues the message and wakes the device, which takes a few seconds. Superstack wakes at most 10 devices a second, so a message to an idle fleet of 100 takes 10 seconds or more to reach them all.
 - **In [low power mode](/pages/superstack/lua#set-low-power-mode).** The message stays queued until the device's next check-in, up to 15 minutes later.
 
 Each device receives its messages once, and in the order Superstack accepted them. Superstack removes a message from the queue when the device confirms that it received it. A message the device does not confirm stays queued, and Superstack tries again at the next check-in.

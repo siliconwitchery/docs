@@ -89,7 +89,7 @@ Use this list to rule the S2 out quickly.
   - Images: send compressed JPEG images. A 50 KB JPEG costs about €0.05.
   - Video: send short, compressed clips, not a continuous live stream.
   - Audio: record speech at 12.5 kHz in ADPCM, the S2's lowest sample rate and its only compression. An hour of speech is about 23 MB, which costs about €23.
-  - Live audio: messages carry speech to the user's server as it is spoken, which costs about €23 an hour. A device sends up to about 25 KB a second in good signal, and ADPCM speech needs 6.3 KB a second. Send it only while a button is pressed.
+  - Live audio: messages carry speech to the user's server as it is spoken, which costs about €23 an hour. In good signal, a device sends much faster than ADPCM speech needs. Send it only while a button is pressed.
   - Keep the cost down by sending only when needed. For example, record or send only while a button is pressed, or cap the length of each recording or clip.
   - If the user accepts the data cost, these uses are fine.
 - The S2 is not a Linux computer. It runs Lua on a microcontroller.

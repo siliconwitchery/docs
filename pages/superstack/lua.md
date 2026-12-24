@@ -1091,7 +1091,7 @@ device.pdm.read(samples, { port="PORTA", channel="LEFT", sample_rate=16000, gain
 
 > Each read starts the microphone, which sends nothing for its start-up time, often tens of milliseconds. The S2 also filters out the steady level of the audio, and this filter takes about a second to settle after the start. Until it does, the audio sits on an offset that fades. The offset can't be heard, but code that measures the level in that first second includes it, and at a high gain the first samples can reach the limit of the range. To record without the start-up, keep a [read event](#assign-an-event-handler-for-microphone-audio) running.
 >
-> A read holds all its samples in memory, so one read can hold about 4 seconds of audio from one channel at 16000 samples per second. A larger read raises `not enough memory`. Only one read or read event can use the microphone at a time. Another raises `the microphone is already being read`.
+> A read holds all its samples in memory, so a read that is too long raises `not enough memory`. Record longer audio with a [read event](#assign-an-event-handler-for-microphone-audio). Only one read or read event can use the microphone at a time. Another raises `the microphone is already being read`.
 
 {: .note-title }
 
@@ -1750,7 +1750,7 @@ network.send_message(content)
 >
 > The call returns at once, before the message arrives, so `"no application"` and `"no credit"` are about an earlier message. The message that gets one of them back is not sent either. Each error is returned once, and the next call sends again. Superstack never stores a message for an application, so one that finds no application is lost. To reach a web service that is not connected, use [`network.post()`](#send-a-post-put-or-patch-request-to-a-web-service).
 >
-> Messages arrive once and in the order the code sent them. In good signal a device sends about 25 KB a second, and less in weak signal. While the device has no network, messages wait on the device, and the call returns `"busy"` once there is no room for more. Messages that still wait when the device restarts are lost.
+> Messages arrive once and in the order the code sent them. A device sends more slowly in weak signal. While the device has no network, messages wait on the device, and the call returns `"busy"` once there is no room for more. Messages that still wait when the device restarts are lost.
 
 {: .warning }
 
