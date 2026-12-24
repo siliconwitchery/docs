@@ -20,8 +20,6 @@
 
     <rect class="chip" x="69.05" y="260.99" width="78.8" height="26" />
     <text class="chip-text" x="79.05" y="273.99">CAP1203</text>
-    <rect class="chip" x="206.41" y="222" width="62" height="26" />
-    <text class="chip-text" x="216.41" y="235">Qwiic</text>
 
     <path class="leader" d="M312.5 100 L253.5 40" />
     <circle class="point" cx="312.5" cy="100" r="4" />

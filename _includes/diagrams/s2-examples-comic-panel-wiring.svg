@@ -29,9 +29,6 @@
     </g>
     <rect class="chip" x="20" y="390" width="146" height="26" />
     <text class="chip-text" x="30" y="403">Inky Impression</text>
-    <rect class="chip" x="182" y="300" width="120.8" height="44" />
-    <text class="chip-text" x="192" y="313">Stemma QT to</text>
-    <text class="chip-text" x="192" y="331">male header</text>
 
     <path class="leader" d="M312.5 100 L269 53" />
     <path class="leader" d="M312.5 150 L269 250" />

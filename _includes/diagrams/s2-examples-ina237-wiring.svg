@@ -20,8 +20,6 @@
 
     <rect class="chip" x="736.35" y="221.5" width="70.4" height="26" />
     <text class="chip-text" x="746.35" y="234.5">INA237</text>
-    <rect class="chip" x="594.22" y="271.5" width="95.6" height="26" />
-    <text class="chip-text" x="604.22" y="284.5">Stemma QT</text>
 
     <path class="leader" d="M567.5 149.5 L626.5 89.5" />
     <circle class="point" cx="567.5" cy="149.5" r="4" />

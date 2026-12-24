@@ -32,15 +32,10 @@
         <rect class="plug" x="578.5" y="195.19" width="16.2" height="43.12" />
     </g>
 
-    <rect class="chip" x="66" y="190" width="154.4" height="26" />
-    <text class="chip-text" x="76" y="203">LED and resistor</text>
-    <rect class="chip" x="584" y="250" width="95.6" height="26" />
-    <text class="chip-text" x="594" y="263">JST leads</text>
+    <rect class="chip" x="84.8" y="190" width="154.4" height="26" />
+    <text class="chip-text" x="94.8" y="203">LED and resistor</text>
     <rect class="chip" x="684" y="278" width="129.2" height="26" />
     <text class="chip-text" x="694" y="291">Potentiometer</text>
-    <rect class="chip" x="170" y="228" width="120.8" height="44" />
-    <text class="chip-text" x="180" y="241">Stemma QT to</text>
-    <text class="chip-text" x="180" y="259">male headers</text>
 
     <path class="leader" d="M320 148 L253.5 104" />
     <path class="leader" d="M565 200 L626.5 150" />

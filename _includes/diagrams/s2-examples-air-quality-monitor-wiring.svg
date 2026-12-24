@@ -50,11 +50,6 @@
     <text class="chip-text" x="746.347" y="198.953">ENS160</text>
     <rect class="chip" x="740.547" y="333.834" width="62" height="26" />
     <text class="chip-text" x="750.547" y="346.834">SHT45</text>
-    <rect class="chip" x="188" y="258" width="104" height="44" />
-    <text class="chip-text" x="198" y="271">Stemma QT</text>
-    <text class="chip-text" x="198" y="289">to headers</text>
-    <rect class="chip" x="590" y="307" width="95.6" height="26" />
-    <text class="chip-text" x="600" y="320">Stemma QT</text>
 
     <path class="leader" d="M312.5 100 L253.5 40" />
     <path class="leader" d="M567.5 100 L626.5 40" />
