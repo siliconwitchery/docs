@@ -1,5 +1,5 @@
 <figure class="diagram">
-<svg viewBox="0 0 880 420" role="img" aria-labelledby="s2-examples-vu-meter-wiring-title">
+<svg viewBox="0 0 880 410" role="img" aria-labelledby="s2-examples-vu-meter-wiring-title">
     <title id="s2-examples-vu-meter-wiring-title">{{ include.title | xml_escape }}</title>
 
     <image class="hardware" href="/assets/images/s2-module-front.webp" x="301.5" y="20" width="277" height="280" />
@@ -35,13 +35,9 @@
     </g>
     <rect class="chip" x="38.2491" y="8" width="78.8" height="26" />
     <text class="chip-text" x="48.2491" y="21">PDM mic</text>
-    <rect class="chip" x="82.2" y="119" width="95.6" height="26" />
-    <text class="chip-text" x="92.2" y="132">Stemma QT</text>
     <rect class="chip" x="81.4" y="243" width="87.2" height="44" />
     <text class="chip-text" x="91.4" y="256">NeoPixel</text>
     <text class="chip-text" x="91.4" y="274">ring</text>
-    <rect class="chip" x="215" y="367" width="230" height="26" />
-    <text class="chip-text" x="225" y="380">Stemma QT to male headers</text>
 
     <path class="leader" d="M312.5 100 L253.5 40" />
     <path class="leader" d="M320 148 L253.5 128" />

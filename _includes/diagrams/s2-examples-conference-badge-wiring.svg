@@ -59,8 +59,6 @@
     <text class="chip-text" x="554.9" y="585.5">ST25DV16</text>
     <rect class="chip" x="337.5" y="596.5" width="53.6" height="26" />
     <text class="chip-text" x="347.5" y="609.5">OLED</text>
-    <rect class="chip" x="700.2" y="547" width="95.6" height="26" />
-    <text class="chip-text" x="710.2" y="560">Stemma QT</text>
     <path class="leader" d="M566.5 100 L620 40" />
     <circle class="point" cx="566.5" cy="100" r="4" />
     <rect class="chip" x="620" y="27" width="62" height="26" />
