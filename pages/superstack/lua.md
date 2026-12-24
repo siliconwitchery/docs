@@ -182,7 +182,7 @@ device.sleep(math.random(0, 60))
 
 ## Memory and speed
 
-Lua has about 158 KB of RAM on the S2, which its libraries share with your code. When it runs out, the code raises `not enough memory`.
+Lua has about 145 KB of RAM on the S2, which its libraries share with your code. When it runs out, the code raises `not enough memory`.
 
 ### Save memory
 

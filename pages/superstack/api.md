@@ -225,14 +225,14 @@ The device confirms a message even when nothing receives it in Lua:
 
 A device that restarts, such as after a power loss, before it confirms a message can receive that message again. Write a message that has the same effect when it arrives twice, such as `{"led":true}` rather than `toggle`.
 
-The device has room for one 4096-byte message, or several shorter ones, that Lua has not handled yet. Each message takes 17 bytes more than its length. The device runs one handler at a time, so messages wait on the device while a handler, such as one that makes a web request, is still running. When a message does not fit, the device refuses it. That message and every later one wait in Superstack for a later check-in.
+The device has 8192 bytes of room for messages that Lua has not handled yet. Each message takes 6 bytes more than its length, or 21 bytes more when another device sent it. The device runs one handler at a time, so messages wait on the device while a handler, such as one that makes a web request, is still running. When the device has no room, later messages wait in Superstack, which sends them as soon as Lua has handled enough of the earlier ones. Waiting for room does not count as a failed delivery.
 
 While the fleet has no [credit](/pages/superstack/credit), Superstack delivers no messages. Messages already queued wait until a top-up or until they expire.
 
 Superstack discards a message without delivering it in these cases:
 
 - The device has not confirmed it before `expires_in` runs out, or within 1 hour for a message from a WebSocket.
-- The device has refused it, or stopped answering partway through it, three times.
+- The device has stopped answering partway through it three times.
 - The device is unpaired from the fleet. Its queued messages are discarded, so a device paired with another fleet never receives them.
 
 ---
