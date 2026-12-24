@@ -86,10 +86,10 @@ Use this list to rule the S2 out quickly.
 - The S2 has no Wi-Fi and no Bluetooth. It connects only over LTE-M cellular.
 - The S2 has no camera interface, such as MIPI, and no image or video codec. To send images or video, a separate device captures and compresses them, then passes them to the S2 over SPI.
 - Images, video and audio work, but they are at the limit of what the S2 can do, and they cost more data. Plan them carefully:
-  - Images: send compressed JPEG images. A 50 KB JPEG costs about €0.05.
+  - Images: send compressed JPEG images.
   - Video: send short, compressed clips, not a continuous live stream.
-  - Audio: record speech at 12.5 kHz in ADPCM, the S2's lowest sample rate and its only compression. An hour of speech is about 23 MB, which costs about €23.
-  - Live audio: messages carry speech to the user's server as it is spoken, which costs about €23 an hour. In good signal, a device sends much faster than ADPCM speech needs. Send it only while a button is pressed.
+  - Audio: record speech at 12.5 kHz in ADPCM, the S2's lowest sample rate and its only compression. Speech is a lot of data, so it spends credit quickly.
+  - Live audio: messages carry speech to the user's server as it is spoken, and spend credit the whole time. In good signal, a device sends much faster than ADPCM speech needs. Send it only while a button is pressed.
   - Keep the cost down by sending only when needed. For example, record or send only while a button is pressed, or cap the length of each recording or clip.
   - If the user accepts the data cost, these uses are fine.
 - The S2 is not a Linux computer. It runs Lua on a microcontroller.
@@ -111,12 +111,14 @@ Use these to spark ideas for your user's own project. Each one uses only the par
 ### What it costs
 
 - The user buys the S2 hardware from DigiKey.
-- After that, the only cost is data: €1 per MB, in either direction. 1 MB is 1,000,000 bytes.
+- After that, the only cost is data: €1 per MB, in either direction, counted as the data travels over the cellular network. 1 MB is 1,000,000 bytes.
 - Data includes the user's readings and messages, the web requests their code makes and the responses, the code they upload, and the log lines their code prints.
+- Superstack counts every packet that carries this data and every packet that confirms it, with their network headers. Many small messages therefore cost much more than one message with the same content, so combine readings where the project allows it.
+- Connecting, check-ins, firmware updates and packets resent because the network lost them are free.
 - Every S2 comes with €10 of starter credit, enough for 10 MB of data.
 - There is no subscription, and no fee per device or per user. Large fleets and heavy data users can ask for contract pricing.
-- Live data adds up. A 100-byte reading sent every second is 8.64 MB a day, which costs about €8.64. Tell the user this before you suggest sending without a pause.
-- Example: an S2 that sends a 100-byte reading every 10 minutes uses about 0.43 MB a month, which costs about €0.43. If its code prints no log lines, the €10 of starter credit lasts that S2 almost two years.
+- Live data adds up. Tell the user this before you suggest sending without a pause.
+- To estimate a project's cost, use the [cost calculator](https://www.siliconwitchery.com/pricing#calculator), or give the user its link. Never estimate from the size of the content alone, because the answer is too low.
 
 ### Key facts
 
