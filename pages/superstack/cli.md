@@ -79,7 +79,7 @@ Run `superstack help` to list every command, and `superstack help <command>` to 
 
 | Command | What it does |
 | --- | --- |
-| `superstack key create <fleet_id> <label>` | Create a fleet key for sending data to a fleet |
+| `superstack key create <fleet_id> <label>` | Create a fleet key for exchanging messages with a fleet |
 | `superstack key list [fleet_id] [--json]` | List the fleet keys that can reach your fleets |
 | `superstack key revoke <key_id>` | Stop a fleet key from reaching its fleet |
 

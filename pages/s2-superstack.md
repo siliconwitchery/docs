@@ -414,7 +414,7 @@ With the CLI:
     superstack key create <fleet_id> motor
     ```
 
-    The CLI prints the fleet key once. Store it where your project can read it, because anyone who holds it can send messages to the fleet.
+    The CLI prints the fleet key once. Store it where your project can read it, because anyone who holds it can send messages to the fleet and read the messages its devices send.
 
 1. Send `on` to the S2:
 
